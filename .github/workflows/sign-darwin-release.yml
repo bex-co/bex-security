@@ -109,7 +109,7 @@ jobs:
 
       - name: Set up Developer ID signing
         id: signing-tools
-        uses: openai/codex/.github/actions/setup-akv-pkcs11-codesigning@9ff072db8ae43d413c8d205ebf22b54b83c72cef
+        uses: openai/codex/.github/actions/setup-akv-pkcs11-codesigning@4a7cc49a2350e06aed1fcda8125a043bc18ed36b
         with:
           setup-mode: tools-only
           rcodesign-blob-uri: ${{ secrets.AKV_CODESIGN_RCODESIGN_BLOB_URI }}
