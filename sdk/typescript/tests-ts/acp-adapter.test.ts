@@ -433,7 +433,7 @@ describe("ACP adapter", () => {
         },
         {
           agent: "muse",
-          model: "muse-spark-1.2",
+          model: "muse-ember-1.1",
           reasoningEffort: "high",
         },
         AGENT_PATH,
@@ -448,7 +448,7 @@ describe("ACP adapter", () => {
       );
 
       expect(thread.modelConfiguration).toEqual({
-        model: "muse-spark-1.2",
+        model: "muse-ember-1.1",
         reasoningEffort: "high",
       });
       expect(events as unknown[]).toContainEqual({

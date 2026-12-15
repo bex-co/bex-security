@@ -317,7 +317,7 @@ describe("CLI", () => {
           "--agent",
           "muse",
           "--model",
-          "muse-spark-1.2",
+          "muse-ember-1.1",
           "--effort",
           "high",
           "--json",
@@ -330,7 +330,7 @@ describe("CLI", () => {
     expect(config).toMatchObject({
       agent: "muse",
       codexOverrides: {
-        model: "muse-spark-1.2",
+        model: "muse-ember-1.1",
         model_reasoning_effort: "high",
       },
     });
@@ -4661,7 +4661,7 @@ describe("CLI", () => {
   });
 
   test.each([
-    ["Muse", "muse", "muse-spark-1.2"],
+    ["Muse", "muse", "muse-ember-1.1"],
     ["Qwen", "qwen", "qwen3-coder-plus"],
     ["MiMo", "mimo", "xiaomi/mimo-v2.5-pro"],
   ] as const)(

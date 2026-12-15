@@ -126,7 +126,7 @@ select it for the scan:
 ```sh
 muse login
 bex-security scan . --agent muse
-bex-security scan . --agent muse --model muse-spark-1.2-contributor --effort high
+bex-security scan . --agent muse --model muse-ember-1.1-contributor --effort high
 ```
 
 Bex forwards explicit Muse model IDs to the adapter, including when its initial
