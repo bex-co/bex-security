@@ -8,6 +8,7 @@ trustLockfile: true
 
 overrides:
   "@openai/codex": "$@openai/codex"
+  cross-spawn: 7.1.2
 
 allowBuilds:
   esbuild: false
