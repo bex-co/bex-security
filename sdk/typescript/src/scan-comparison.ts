@@ -856,7 +856,8 @@ async function startReadOnlyCodexThread(
       };
     }
     const nativeCyberAccess =
-      options.cyberAccessProgram !== undefined || sdkConfig["daybreak"] === true;
+      options.cyberAccessProgram !== undefined ||
+      sdkConfig["daybreak"] === true;
     const codex =
       profile !== undefined
         ? await createProfileCodex(

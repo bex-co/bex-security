@@ -923,7 +923,12 @@ test("Muse invalid model errors retain the protocol cause for review classificat
 });
 
 test("DEFAULT_DEPENDENCIES uses native Codex for explicit Daybreak or Cyber access", async () => {
-  const nativeClient = { startThread: () => ({ id: null, runStreamed: async () => ({ events: (async function* () {})() }) }) };
+  const nativeClient = {
+    startThread: () => ({
+      id: null,
+      runStreamed: async () => ({ events: (async function* () {})() }),
+    }),
+  };
   const spy = spyOn(providerProfiles, "createNativeCodex").mockResolvedValue(
     nativeClient as never,
   );

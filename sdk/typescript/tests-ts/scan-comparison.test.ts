@@ -114,15 +114,19 @@ function observeCodexOptions(
   observe: (options: CodexOptions) => void,
 ) {
   while (activeNativeSpies.length > 0) activeNativeSpies.pop()!.mockRestore();
-  const startThread = spyOn(AcpCodex.prototype, "startThread").mockImplementation(
-    function (this: AcpCodex, options) {
-      observe((this as unknown as { options: CodexOptions }).options);
-      return codex.startThread(options!) as unknown as ReturnType<
-        AcpCodex["startThread"]
-      >;
-    },
-  );
-  const native = spyOn(providerProfiles, "createNativeCodex").mockImplementation(
+  const startThread = spyOn(
+    AcpCodex.prototype,
+    "startThread",
+  ).mockImplementation(function (this: AcpCodex, options) {
+    observe((this as unknown as { options: CodexOptions }).options);
+    return codex.startThread(options!) as unknown as ReturnType<
+      AcpCodex["startThread"]
+    >;
+  });
+  const native = spyOn(
+    providerProfiles,
+    "createNativeCodex",
+  ).mockImplementation(
     async (options) =>
       ({
         startThread(threadOptions: ThreadOptions) {
