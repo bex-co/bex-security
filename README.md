@@ -394,7 +394,7 @@ Then select Muse for a scan:
 
 ```bash
 ./bex-security scan . --agent muse
-./bex-security scan . --agent muse --model muse-spark-1.2-contributor --effort high
+./bex-security scan . --agent muse --model muse-ember-1.1-contributor --effort high
 ```
 
 Bex forwards its stdio security workbench through ACP. Muse owns model

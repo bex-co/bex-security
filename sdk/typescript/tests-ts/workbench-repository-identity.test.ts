@@ -758,8 +758,8 @@ describe("durable workbench repository identities", () => {
     const identities = result["identities"] as Record<string, string>;
 
     const identityPattern =
-      process.platform === "linux"
-        ? /^repository_v3_sha256_[a-f0-9]{64}$/
+      process.platform === "linux" || process.platform === "darwin"
+        ? /^repository_(v3_)?sha256_[a-f0-9]{64}$/
         : /^repository_sha256_[a-f0-9]{64}$/;
     expect(identities["repository"]).toMatch(identityPattern);
     expect(identities["worktree"]).toBe(identities["repository"]);

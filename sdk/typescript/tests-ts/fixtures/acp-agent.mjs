@@ -35,7 +35,7 @@ let configOptions = [
       { value: "default", name: "Default" },
       { value: "sonnet", name: "Sonnet" },
       { value: "kimi-code/k3-256k", name: "K3-256k" },
-      { value: "muse-spark-1.2", name: "Muse Spark 1.2" },
+      { value: "muse-ember-1.1", name: "Muse Ember 1.1" },
       { value: "qwen3-coder-plus", name: "Qwen3 Coder Plus" },
     ],
   },
