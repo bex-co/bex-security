@@ -19,6 +19,7 @@ export const ACP_AGENT_NAMES = [
   "muse",
   "qwen",
   "mimo",
+  "agy",
 ] as const;
 export type AcpAgentName = (typeof ACP_AGENT_NAMES)[number];
 

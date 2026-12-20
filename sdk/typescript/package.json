@@ -24,7 +24,8 @@
     "kimi",
     "muse",
     "qwen",
-    "mimo"
+    "mimo",
+    "agy"
   ],
   "bex": {
     "upstreamPackage": "@openai/codex-security",

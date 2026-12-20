@@ -4,7 +4,7 @@
 
 [![Upstream: openai/codex-security](https://img.shields.io/badge/upstream-openai%2Fcodex--security-111827)](https://github.com/openai/codex-security)
 [![npm: @bex-co/bex-security](https://img.shields.io/npm/v/%40bex-co%2Fbex-security?label=npm)](https://www.npmjs.com/package/@bex-co/bex-security)
-[![ACP alpha](https://img.shields.io/badge/ACP-Codex%20%2B%20Claude%20%2B%20Kimi%20%2B%20Muse%20%2B%20Qwen%20%2B%20MiMo%20alpha-7c3aed)](https://github.com/agentclientprotocol)
+[![ACP alpha](https://img.shields.io/badge/ACP-Codex%20%2B%20Claude%20%2B%20Kimi%20%2B%20Muse%20%2B%20Qwen%20%2B%20MiMo%20%2B%20Antigravity%20alpha-7c3aed)](https://github.com/agentclientprotocol)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
 Bex Security is an upstream-first fork of
@@ -23,8 +23,8 @@ upstream security improvements.
 ## Supported Agents
 
 Run the same evidence-driven security workflow with your preferred coding
-agent. Codex is the default; Claude Code, Kimi Code, Muse Code, Qwen Code, and
-MiMo Code support is currently alpha.
+agent. Codex is the default; Claude Code, Kimi Code, Muse Code, Qwen Code,
+MiMo Code, and Antigravity (`agy`) support is currently alpha.
 
 <p>
   <a href="https://github.com/openai/codex"><kbd><img src="https://www.google.com/s2/favicons?domain=openai.com&amp;sz=64" alt="Codex logo" width="16" valign="middle" /> Codex</kbd></a> &nbsp;
@@ -32,7 +32,8 @@ MiMo Code support is currently alpha.
   <a href="https://www.kimi.com/code/docs/en/kimi-code-cli/guides/getting-started.html"><kbd><img src="https://www.google.com/s2/favicons?domain=moonshot.cn&amp;sz=64" alt="Kimi Code logo" width="16" valign="middle" /> Kimi Code</kbd></a> &nbsp;
   <a href="https://dev.meta.ai/docs/muse-code/"><kbd><img src="https://www.google.com/s2/favicons?domain=meta.ai&amp;sz=64" alt="Muse Code logo" width="16" valign="middle" /> Muse Code</kbd></a> &nbsp;
   <a href="https://github.com/QwenLM/qwen-code"><kbd><img src="https://www.google.com/s2/favicons?domain=qwen.ai&amp;sz=64" alt="Qwen Code logo" width="16" valign="middle" /> Qwen Code</kbd></a> &nbsp;
-  <a href="https://github.com/XiaomiMiMo/MiMo-Code"><kbd><img src="https://www.google.com/s2/favicons?domain=xiaomi.com&amp;sz=64" alt="MiMo Code logo" width="16" valign="middle" /> MiMo Code</kbd></a>
+  <a href="https://github.com/XiaomiMiMo/MiMo-Code"><kbd><img src="https://www.google.com/s2/favicons?domain=xiaomi.com&amp;sz=64" alt="MiMo Code logo" width="16" valign="middle" /> MiMo Code</kbd></a> &nbsp;
+  <a href="https://antigravity.google/docs/cli/reference"><kbd><img src="https://www.google.com/s2/favicons?domain=antigravity.google&amp;sz=64" alt="Antigravity logo" width="16" valign="middle" /> Antigravity</kbd></a>
 </p>
 
 ## Quick start
@@ -152,9 +153,9 @@ Bex Security is an early-stage fork published as `@bex-co/bex-security`. It
 preserves the upstream CLI behavior and `codex-security` command alias while
 making `bex-security` the primary command. Its first ACP vertical slice runs
 Codex sessions through `codex-acp`, and its pluggable agent integrations run
-Claude Code through `claude-agent-acp`; Kimi Code, Qwen Code, and MiMo Code
-through their native ACP servers; and Muse Code through Bex's community
-`muse-code-acp` adapter.
+Claude Code through `claude-agent-acp`; Kimi Code, Qwen Code, MiMo Code, and
+Antigravity (`agy`) through their native ACP servers; and Muse Code through
+Bex's community `muse-code-acp` adapter.
 
 | Capability                                       | Status               |
 | ------------------------------------------------ | -------------------- |
@@ -167,6 +168,7 @@ through their native ACP servers; and Muse Code through Bex's community
 | Muse Code sessions over `muse-code-acp`          | Alpha                |
 | Qwen Code sessions over native `qwen --acp`      | Alpha                |
 | MiMo Code sessions over native `mimo acp`        | Alpha                |
+| Antigravity sessions over native `agy acp`       | Alpha                |
 | Kimi models through Claude Code                  | Alpha                |
 | Additional ACP agents                            | Contributors welcome |
 | Bex-branded CLI (`bex-security`)                 | Available            |
@@ -205,6 +207,7 @@ flowchart TB
         museAcp["muse-code-acp + Muse Code (current subprocess)"]
         qwenAcp["Qwen Code native ACP (current subprocess)"]
         mimoAcp["MiMo Code native ACP (current subprocess)"]
+        agyAcp["Antigravity native ACP (current subprocess)"]
         acp["additional compatible ACP agent (future subprocess)"]
     end
 
@@ -223,6 +226,7 @@ flowchart TB
     acpAdapter <-->|same ACP v1 transport| museAcp
     acpAdapter <-->|same ACP v1 transport| qwenAcp
     acpAdapter <-->|same ACP v1 transport| mimoAcp
+    acpAdapter <-->|same ACP v1 transport| agyAcp
     codexAcp <-->|Codex app-server JSON-RPC| codex
     acpAdapter -.->|future capability-tested driver| acp
     acpAdapter --> gateway
@@ -234,13 +238,14 @@ flowchart TB
     museAcp -->|Muse-owned model configuration| model
     qwenAcp -->|Qwen-owned model configuration| model
     mimoAcp -->|MiMo-owned model configuration| model
+    agyAcp -->|Antigravity-owned model configuration| model
     codex -->|provider-specific API| model
     acp -->|agent-owned model configuration| model
 ```
 
 The adapter makes Bex the ACP client and selects a small agent driver for
 `codex-acp`, `claude-agent-acp`, native `kimi acp`, `muse-code-acp`, native
-`qwen --acp`, or native `mimo acp`. Bex
+`qwen --acp`, native `mimo acp`, or native `agy acp`. Bex
 launches the selected agent per turn, negotiates ACP v1, creates or resumes its session, streams
 protocol updates into the existing scan observers, forwards cancellation, and
 preserves the current noninteractive permission boundary. The agent still owns
@@ -451,6 +456,21 @@ advertised `.../high` variant of the selected or current model. Bex reports an
 error with the available variants when the requested level is unavailable.
 See the [MiMo Code repository](https://github.com/XiaomiMiMo/MiMo-Code).
 
+Antigravity (`agy`) also runs through its native ACP server, including Gemini
+Neon (`gemini-4-neon`). Install the Antigravity CLI and sign in before scanning:
+
+```bash
+agy login
+./bex-security scan . --agent agy
+./bex-security scan . --agent agy --model gemini-4-neon --effort xhigh
+```
+
+Bex starts `agy acp` and negotiates the models and thinking levels advertised by
+Antigravity (`low`, `medium`, `high`, `xhigh`). Combined model IDs from
+`agy models` such as `gemini-4-neon-xhigh` are also accepted and mapped to the
+corresponding ACP `model` and `thought_level` options. See the
+[Antigravity CLI reference](https://antigravity.google/docs/cli/reference).
+
 Codex remains the default agent. Sign in with ChatGPT or provide an API key:
 
 ```bash
@@ -472,6 +492,7 @@ Common scan commands:
 ./bex-security scan . --agent muse
 ./bex-security scan . --agent qwen
 ./bex-security scan . --agent mimo
+./bex-security scan . --agent agy
 ./bex-security scan . --scan-prompt-file scan.md --post-scan-prompt-file follow-up.md
 ./bex-security scan . --validation-prompt-file validation.md
 ./bex-security scan . --mode deep --workers 2 --subagents 0 --stop-after-no-new 3 --max-discovery-runs 10 --max-time 90
@@ -481,8 +502,8 @@ For CI with Codex, set `OPENAI_API_KEY` or `CODEX_API_KEY` instead of signing
 in. `--agent claude` delegates authentication and model discovery to the local
 Claude Code installation unless a provider is selected. `--agent kimi`
 delegates both to the local Kimi Code installation, `--agent muse` delegates
-both to Muse Code through `muse-code-acp`, and `--agent qwen` and `--agent
-mimo` delegate both to their respective local installations. The default
+both to Muse Code through `muse-code-acp`, and `--agent qwen`, `--agent mimo`,
+and `--agent agy` delegate both to their respective local installations. The default
 remains `--agent codex`; saved scan
 recipes created before agent selection also replay with Codex.
 

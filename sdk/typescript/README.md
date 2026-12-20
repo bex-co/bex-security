@@ -183,6 +183,20 @@ Bex starts `mimo acp` and preserves MiMo's current primary agent mode. MiMo
 publishes reasoning choices as model variants, so `--effort` selects the
 matching advertised variant or fails with the available choices.
 
+Antigravity (`agy`) runs through its native `agy acp` server, including Gemini
+Neon (`gemini-4-neon`). Sign in with `agy login` before scanning:
+
+```sh
+agy login
+bex-security scan . --agent agy
+bex-security scan . --agent agy --model gemini-4-neon --effort xhigh
+```
+
+Bex starts `agy acp` and negotiates the advertised models and thinking levels
+(`low`, `medium`, `high`, `xhigh`). Combined IDs from `agy models` such as
+`gemini-4-neon-xhigh` are mapped to the matching ACP `model` and `thought_level`
+options.
+
 ## CLI
 
 Run a scan from the repository you want to review.
@@ -219,10 +233,10 @@ The SDK uses the same agents as the CLI. Pass these constructor options in
 addition to those in the
 [SDK guide](https://github.com/bex-co/bex-security/blob/main/sdk/typescript/docs/sdk.md#configure-the-client):
 
-| Option           | Description                                                                        |
-| ---------------- | ---------------------------------------------------------------------------------- |
-| `agent`          | Select `"codex"` (default), `"claude"`, `"kimi"`, `"muse"`, `"qwen"`, or `"mimo"`. |
-| `claudeProvider` | Select `"zai"` or `"kimi"` to route the Claude agent through that provider.        |
+| Option           | Description                                                                                 |
+| ---------------- | ------------------------------------------------------------------------------------------- |
+| `agent`          | Select `"codex"` (default), `"claude"`, `"kimi"`, `"muse"`, `"qwen"`, `"mimo"`, or `"agy"`. |
+| `claudeProvider` | Select `"zai"` or `"kimi"` to route the Claude agent through that provider.                 |
 
 ### Read results
 

@@ -1486,6 +1486,7 @@ describe("CodexSecurity orchestration", () => {
   test.each([
     ["Qwen", "qwen"],
     ["MiMo", "mimo"],
+    ["Antigravity", "agy"],
   ] as const)(
     "reports %s authentication and model defaults",
     async (_name, agent) => {
@@ -1503,6 +1504,60 @@ describe("CodexSecurity orchestration", () => {
       await client.close();
     },
   );
+
+  test("continues an Antigravity ACP scan when the first turn leaves an incomplete draft", async () => {
+    const { root, repository, codexHome, scanDir } = await scanDirectories();
+    const prompts: string[] = [];
+    let prepareAttempts = 0;
+    const createCodex = mock(() => ({
+      startThread: () => ({
+        id: "thread-agy-1",
+        async runStreamed(input: string) {
+          prompts.push(input);
+          if (prompts.length === 2) {
+            await copyCompletedScan(root);
+          }
+          return { events: completedEvents() };
+        },
+      }),
+    }));
+
+    const client = new TestClient(
+      { agent: "agy", codexOverrides: { model: "gemini-4-neon" } },
+      {
+        environment: {},
+        ...scanRuntimeDependencies(codexHome, scanDir),
+        prepareRuntime: async () => preparedRuntime(codexHome, root),
+        runWorkbench: async (
+          _options,
+          args: readonly string[],
+          input?: string,
+        ): Promise<JsonObject> => {
+          if (args[0] === "prepare-scan-completion") {
+            prepareAttempts += 1;
+            if (prepareAttempts === 1) {
+              throw new Error(
+                "Could not save the Codex Security scan: The latest saved scan draft is incomplete; continue the scan before completing it.",
+              );
+            }
+            return { targetWarnings: [] };
+          }
+          return mockWorkbench(args, input);
+        },
+        createCodex,
+      },
+    );
+
+    const result = await client.run(repository);
+
+    expect(prepareAttempts).toBe(2);
+    expect(prompts).toHaveLength(2);
+    expect(prompts[1]).toContain(
+      "scan-manifest.json still has complete: false",
+    );
+    expect(result.manifest.scan.id).toBe("scan_example_001");
+    await client.close();
+  });
 
   test.each(EXTERNAL_PROVIDER_CASES)(
     "requires the %s API key instead of accepting another provider's credentials",

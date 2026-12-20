@@ -4041,33 +4041,73 @@ export class CodexSecurity {
               signal,
             );
           }
+          const activeAgent = configuredAgent(this.config);
           let preparation: JsonObject;
-          try {
-            preparation = await workbench(
-              workbenchOptions,
-              workbenchArgs("prepare-scan-completion", { scanId }),
-            );
-          } catch (error) {
-            const saved = await workbench(
-              workbenchOptions,
-              workbenchArgs("get-scan", { scanId }),
-            ).catch(() => null);
-            const savedScan = isRecord(saved) ? saved["scan"] : undefined;
-            const progress = isRecord(savedScan)
-              ? savedScan["progress"]
-              : undefined;
-            const failureMessage = isRecord(savedScan)
-              ? savedScan["failureMessage"]
-              : undefined;
-            if (
-              isRecord(progress) &&
-              progress["status"] === "failed" &&
-              typeof failureMessage === "string" &&
-              failureMessage.trim() !== ""
-            ) {
-              throw new IncompleteScanError(failureMessage);
+          for (let continuationAttempt = 0; ; continuationAttempt += 1) {
+            try {
+              preparation = await workbench(
+                workbenchOptions,
+                workbenchArgs("prepare-scan-completion", { scanId }),
+              );
+              break;
+            } catch (error) {
+              if (
+                activeAgent !== "codex" &&
+                !directDeepScan &&
+                !signal.aborted &&
+                continuationAttempt < 2 &&
+                errorMessage(error).includes(
+                  "The latest saved scan draft is incomplete",
+                )
+              ) {
+                const continuation = await readCodexTurn({
+                  thread,
+                  events: (
+                    await thread.runStreamed(
+                      "Your previous turn ended before the final scan artifacts were completed (scan-manifest.json still has complete: false). Continue from your current progress, write the final completed scan-manifest.json (with complete: true) and findings.json, and do not end your turn until both files are saved.",
+                      turnOptions,
+                    )
+                  ).events,
+                  onReconnect: (message, attempts) =>
+                    notifyObserver(options, "onReconnect")(
+                      ...attempts,
+                      reconnectDetails(message),
+                    ),
+                });
+                checkOpen();
+                if (continuation.status !== "completed") {
+                  throw new IncompleteScanError(
+                    continuation.lastStreamError ??
+                      "The scan continuation turn did not complete.",
+                  );
+                }
+                const tokens = tokenUsage(continuation.usage);
+                if (tokens !== null && options.onUsage !== undefined) {
+                  notifyObserver(options, "onUsage")(tokens);
+                }
+                continue;
+              }
+              const saved = await workbench(
+                workbenchOptions,
+                workbenchArgs("get-scan", { scanId }),
+              ).catch(() => null);
+              const savedScan = isRecord(saved) ? saved["scan"] : undefined;
+              const progress = isRecord(savedScan)
+                ? savedScan["progress"]
+                : undefined;
+              const failureMessage = isRecord(savedScan)
+                ? savedScan["failureMessage"]
+                : undefined;
+              if (
+                isRecord(progress) &&
+                progress["status"] === "failed" &&
+                typeof failureMessage === "string" &&
+                failureMessage.trim() !== ""
+              ) {
+                throw new IncompleteScanError(failureMessage);
+              }
+              throw error;
             }
-            throw error;
           }
           preparedTargetWarnings = Array.isArray(preparation["targetWarnings"])
             ? preparation["targetWarnings"].filter(
@@ -7310,7 +7350,8 @@ function acpAgentLabel(agent: Exclude<AcpAgentName, "codex">): string {
   if (agent === "kimi") return "Kimi";
   if (agent === "muse") return "Muse";
   if (agent === "qwen") return "Qwen";
-  return "MiMo";
+  if (agent === "mimo") return "MiMo";
+  return "Antigravity";
 }
 
 function zaiClaudeEnvironment(

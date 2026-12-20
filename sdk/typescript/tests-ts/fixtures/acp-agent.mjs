@@ -108,6 +108,49 @@ if (process.env.BEX_TEST_AGENT === "mimo") {
   ];
 }
 
+if (process.env.BEX_TEST_AGENT === "agy") {
+  configOptions = [
+    {
+      id: "model",
+      name: "Model",
+      category: "model",
+      type: "select",
+      currentValue: "gemini-4-neon",
+      options: [
+        { value: "gemini-4-neon", name: "Gemini Neon" },
+        { value: "gemini-4-carbon", name: "Gemini Carbon" },
+        { value: "gemini-4-hydrogen", name: "Gemini Hydrogen" },
+      ],
+    },
+    {
+      id: "thought_level",
+      name: "Thinking Level",
+      category: "thought_level",
+      type: "select",
+      currentValue: "high",
+      options: [
+        { value: "low", name: "Low" },
+        { value: "medium", name: "Medium" },
+        { value: "high", name: "High" },
+        { value: "xhigh", name: "Extra" },
+      ],
+    },
+    {
+      id: "mode",
+      name: "Mode",
+      category: "mode",
+      type: "select",
+      currentValue: "default",
+      options: [
+        { value: "default", name: "Default" },
+        { value: "accept-edits", name: "Accept edits" },
+        { value: "auto", name: "Auto" },
+        { value: "plan", name: "Plan" },
+      ],
+    },
+  ];
+}
+
 const app = agent({ name: "bex-security-test-agent" })
   .onRequest(methods.agent.initialize, () => {
     trace("initialize");
@@ -124,7 +167,12 @@ const app = agent({ name: "bex-security-test-agent" })
     return {
       protocolVersion: PROTOCOL_VERSION,
       agentCapabilities: {
-        sessionCapabilities: { resume: {} },
+        sessionCapabilities: {
+          resume: {},
+          ...(process.env.BEX_TEST_AGENT === "agy"
+            ? { additionalDirectories: {} }
+            : {}),
+        },
       },
       ...(process.env.BEX_TEST_AGENT === "muse"
         ? {

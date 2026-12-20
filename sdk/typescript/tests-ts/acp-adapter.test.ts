@@ -376,9 +376,79 @@ describe("ACP adapter", () => {
     });
   });
 
+  test("runs Antigravity through ACP and negotiates Gemini Neon and effort", async () => {
+    const thread = agentClient(
+      {
+        env: {
+          ...process.env,
+          BEX_TEST_AGENT: "agy",
+          BEX_TEST_EXPECT_PROMPT: "keep the target source read-only",
+        },
+      },
+      {
+        agent: "agy",
+        model: "gemini-4-neon",
+        reasoningEffort: "xhigh",
+      },
+      AGENT_PATH,
+    ).startThread({ workingDirectory: process.cwd() });
+
+    const events = await collect(
+      (await thread.runStreamed("scan with Antigravity")).events,
+    );
+
+    expect(thread.modelConfiguration).toEqual({
+      model: "gemini-4-neon",
+      reasoningEffort: "xhigh",
+    });
+    expect(completedMessage(events)).toBe("new:allow");
+  });
+
+  test("splits Antigravity combined model and effort IDs into ACP config options", async () => {
+    const thread = agentClient(
+      {
+        env: { ...process.env, BEX_TEST_AGENT: "agy" },
+      },
+      {
+        agent: "agy",
+        model: "gemini-4-neon-xhigh",
+      },
+      AGENT_PATH,
+    ).startThread({ workingDirectory: process.cwd() });
+
+    await collect((await thread.runStreamed("scan with Neon XHigh")).events);
+
+    expect(thread.modelConfiguration).toEqual({
+      model: "gemini-4-neon",
+      reasoningEffort: "xhigh",
+    });
+  });
+
+  test("lets explicit effort override Antigravity combined model ID suffixes", async () => {
+    const thread = agentClient(
+      {
+        env: { ...process.env, BEX_TEST_AGENT: "agy" },
+      },
+      {
+        agent: "agy",
+        model: "gemini-4-neon-high",
+        reasoningEffort: "low",
+      },
+      AGENT_PATH,
+    ).startThread({ workingDirectory: process.cwd() });
+
+    await collect((await thread.runStreamed("scan with Neon Low")).events);
+
+    expect(thread.modelConfiguration).toEqual({
+      model: "gemini-4-neon",
+      reasoningEffort: "low",
+    });
+  });
+
   test.each([
     ["qwen", "Qwen Code"],
     ["mimo", "MiMo Code"],
+    ["agy", "Antigravity"],
   ] as const)("reports missing %s executables", async (agent, label) => {
     await expect(
       agentClient({ env: { PATH: "" } }, { agent }).capabilities(),
@@ -395,6 +465,18 @@ describe("ACP adapter", () => {
         AGENT_PATH,
       ).capabilities(),
     ).rejects.toThrow("configure authentication with `/auth`");
+  });
+
+  test("adds Antigravity authentication setup guidance", async () => {
+    await expect(
+      agentClient(
+        {
+          env: { ...process.env, BEX_TEST_AUTH_ERROR: "1" },
+        },
+        { agent: "agy" },
+        AGENT_PATH,
+      ).capabilities(),
+    ).rejects.toThrow("Run `agy login` and retry the scan.");
   });
 
   test("runs Muse through ACP session modes without additional directories", async () => {
@@ -943,7 +1025,12 @@ test("Muse invalid model errors retain the protocol cause for review classificat
 });
 
 test("DEFAULT_DEPENDENCIES uses native Codex for explicit Daybreak or Cyber access", async () => {
-  const nativeClient = { startThread: () => ({ id: null, runStreamed: async () => ({ events: (async function* () {})() }) }) };
+  const nativeClient = {
+    startThread: () => ({
+      id: null,
+      runStreamed: async () => ({ events: (async function* () {})() }),
+    }),
+  };
   const spy = spyOn(providerProfiles, "createNativeCodex").mockResolvedValue(
     nativeClient as never,
   );

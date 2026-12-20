@@ -181,7 +181,7 @@ describe("CLI help", () => {
       "--max-time <minutes>",
     ])
       expect(text).toContain(label);
-    for (const agent of ["claude", "kimi", "muse", "qwen", "mimo"])
+    for (const agent of ["claude", "kimi", "muse", "qwen", "mimo", "agy"])
       expect(text).toContain(`codex-security scan . --agent ${agent}`);
     expect(text).toContain("--provider zai");
     expect(text).toContain("--provider kimi");

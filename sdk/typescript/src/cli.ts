@@ -5672,6 +5672,7 @@ export async function main(
         { args: { repository: "." }, options: { agent: "muse" } },
         { args: { repository: "." }, options: { agent: "qwen" } },
         { args: { repository: "." }, options: { agent: "mimo" } },
+        { args: { repository: "." }, options: { agent: "agy" } },
         {
           args: { repository: "." },
           options: {
@@ -5899,6 +5900,16 @@ export async function main(
           {
             message:
               "--agent mimo uses the provider configured by MiMo Code and does not accept --provider.",
+          },
+        )
+        .refine(
+          (options) =>
+            options.agent !== "agy" ||
+            options.provider === undefined ||
+            options.provider === "openai",
+          {
+            message:
+              "--agent agy uses the provider configured by Antigravity and does not accept --provider.",
           },
         )
         .refine(
@@ -12351,7 +12362,8 @@ function acpAgentDisplayName(agent: Exclude<AcpAgentName, "codex">): string {
   if (agent === "kimi") return "Kimi Code";
   if (agent === "muse") return "Muse Code";
   if (agent === "qwen") return "Qwen Code";
-  return "MiMo Code";
+  if (agent === "mimo") return "MiMo Code";
+  return "Antigravity";
 }
 
 async function withTerminalErrorsHandled<T>(
@@ -12692,7 +12704,8 @@ async function executeScan(
           arguments_.agent === "claude" ||
           arguments_.agent === "muse" ||
           arguments_.agent === "qwen" ||
-          arguments_.agent === "mimo",
+          arguments_.agent === "mimo" ||
+          arguments_.agent === "agy",
         pricingContext: scanPricingContext(
           effectiveConfiguration,
           dependencies.environment,

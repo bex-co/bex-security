@@ -340,6 +340,7 @@ describe("CLI", () => {
   test.each([
     ["Qwen", "qwen", "qwen3-coder-plus"],
     ["MiMo", "mimo", "xiaomi/mimo-v2.5-pro"],
+    ["Antigravity", "agy", "gemini-4-neon"],
   ] as const)(
     "routes scans through native %s ACP",
     async (_name, agent, model) => {
@@ -1025,7 +1026,7 @@ describe("CLI", () => {
       options: {
         properties: {
           agent: {
-            enum: ["codex", "claude", "kimi", "muse", "qwen", "mimo"],
+            enum: ["codex", "claude", "kimi", "muse", "qwen", "mimo", "agy"],
           },
           path: { type: "array" },
           mode: { enum: ["standard", "deep"] },
@@ -4016,6 +4017,10 @@ describe("CLI", () => {
         ["scan", ".", "--agent", "mimo", "--provider", "openrouter"],
         "--agent mimo uses the provider configured by MiMo Code and does not accept --provider",
       ],
+      [
+        ["scan", ".", "--agent", "agy", "--provider", "openrouter"],
+        "--agent agy uses the provider configured by Antigravity and does not accept --provider",
+      ],
       [["scan", ".", "--effort="], "--effort must not be empty"],
       [["scan", ".", "--mode", "bogus"], "Invalid option"],
       [["scan", ".", "--unknown"], "Unknown flag: --unknown"],
@@ -4664,6 +4669,7 @@ describe("CLI", () => {
     ["Muse", "muse", "muse-spark-1.2"],
     ["Qwen", "qwen", "qwen3-coder-plus"],
     ["MiMo", "mimo", "xiaomi/mimo-v2.5-pro"],
+    ["Antigravity", "agy", "gemini-4-neon"],
   ] as const)(
     "reruns saved %s scans with the matching ACP agent",
     async (_name, agent, model) => {
