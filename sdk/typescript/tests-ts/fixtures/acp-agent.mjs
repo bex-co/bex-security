@@ -57,6 +57,23 @@ if (process.env.BEX_TEST_AGENT === "muse") {
   configOptions = configOptions.filter((option) => option.category !== "mode");
 }
 
+if (process.env.BEX_TEST_MUSE_QUALIFIED_MODELS) {
+  configOptions = configOptions.map((option) =>
+    option.category === "model"
+      ? {
+          ...option,
+          currentValue: "muse-model:synthetic-qualified",
+          options: [
+            {
+              value: "muse-model:synthetic-qualified",
+              name: "synthetic-model",
+            },
+          ],
+        }
+      : option,
+  );
+}
+
 if (process.env.BEX_TEST_AGENT === "mimo") {
   configOptions = [
     {

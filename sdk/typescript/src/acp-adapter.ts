@@ -426,9 +426,9 @@ export class AcpAgentThread {
         if (params.sessionId !== this.#id) return;
         if (params.update.sessionUpdate === "config_option_update") {
           this.#configuration.configOptions = params.update.configOptions;
-          const model = selectedConfigValue(
+          const model = selectedModel(
+            this.#driver.name,
             params.update.configOptions,
-            "model",
           );
           const effort = selectedConfigValue(
             params.update.configOptions,
@@ -895,7 +895,7 @@ async function configureSession(
       )
     ).options;
   }
-  const model = selectedConfigValue(configOptions, "model");
+  const model = selectedModel(agentName, configOptions);
   const reasoningEffort = selectedConfigValue(configOptions, "thought_level");
   return model === null || reasoningEffort === null
     ? null
@@ -968,6 +968,19 @@ function selectedConfigValue(
 ): string | null {
   const option = options.find((candidate) => candidate.category === category);
   return option?.type === "select" ? option.currentValue : null;
+}
+
+/** Muse reports provider-qualified catalog choices as opaque values; the label names the model. */
+function selectedModel(
+  agentName: AcpAgentName,
+  options: readonly SessionConfigOption[],
+): string | null {
+  const value = selectedConfigValue(options, "model");
+  if (agentName !== "muse" || !value?.startsWith("muse-model:")) return value;
+  return (
+    configChoices(options, "model").find((choice) => choice.value === value)
+      ?.name ?? value
+  );
 }
 
 function configChoices(

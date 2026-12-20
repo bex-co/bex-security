@@ -754,6 +754,26 @@ describe("Muse session configuration", () => {
     }
   });
 
+  test("reports the label of an opaque provider-qualified default model", async () => {
+    const thread = agentClient(
+      {
+        env: {
+          ...process.env,
+          BEX_TEST_AGENT: "muse",
+          BEX_TEST_MUSE_QUALIFIED_MODELS: "1",
+        },
+      },
+      { agent: "muse", reasoningEffort: "high" },
+      AGENT_PATH,
+    ).startThread();
+    await thread.run("synthetic review");
+    expect(thread.modelConfiguration).toEqual({
+      model: "synthetic-model",
+      reasoningEffort: "high",
+    });
+    await thread.close();
+  });
+
   test("isolates scan history while keeping configuration and explicit data roots", () => {
     const env = {
       HOME: join(tmpdir(), "synthetic-home"),
