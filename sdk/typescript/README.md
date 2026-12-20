@@ -1,13 +1,13 @@
 # `@bex-co/bex-security`
 
 Open-source TypeScript SDK and CLI for running evidence-backed Bex Security
-scans with Codex, Claude Code, Kimi Code, Muse Code, Qwen Code, MiMo Code, and
-additional ACP agents. Scan a repository, selected paths, or Git changes for
-vulnerabilities. The CLI and TypeScript SDK can validate findings, generate
-patches, verify fixes, and export results as SARIF, JSON, or CSV. The package
-includes the `bex-security` executable, the generated security plugin, and the
-matching Codex runtime. The `codex-security` and `cs` executables run the same
-CLI and remain available for compatibility.
+scans with Codex, Claude Code, Kimi Code, Muse Code, Qwen Code, MiMo Code,
+Antigravity, and additional ACP agents. Scan a repository, selected paths, or
+Git changes for vulnerabilities. The CLI and TypeScript SDK can validate
+findings, generate patches, verify fixes, and export results as SARIF, JSON,
+CSV, or HTML. The package includes the `bex-security` executable, the generated
+security plugin, and the matching Codex runtime. The `codex-security` and `cs`
+executables run the same CLI and remain available for compatibility.
 
 > [!NOTE]
 > Versions use `upstreamVersion-bex.N`, so the upstream Codex Security baseline
@@ -16,8 +16,15 @@ CLI and remain available for compatibility.
 
 ## Install
 
-Use Node.js 22.x (22.13.0 or later), 24.x, or 26.x on macOS, Linux, or Windows.
-Scans also require Python 3.10 or later. On Python 3.10, install `tomli`.
+On macOS, Linux, and Windows, use Node.js 22.x (22.22.2 or later),
+24.x (24.15.0 or later), or 26.x.
+
+The bundled plugin uses Node.js and SQLite for scans, imports, and saved
+results. On Linux, the workbench uses Git and `/usr/bin/stat` to verify repository
+identity. Scan output protection also uses `/usr/bin/flock` and
+`/proc/self/fd`. On Windows, scan registration and resume use Windows
+PowerShell to verify native directory IDs across Node.js upgrades. External
+plugins keep their own requirements.
 
 ### Install the CLI
 
@@ -30,7 +37,7 @@ The CLI runs as `bex-security`. To skip the global install, use
 
 ### Install the TypeScript SDK
 
-Install the package in your project directory.
+From your project directory, run:
 
 ```sh
 npm install @bex-co/bex-security
@@ -199,7 +206,8 @@ options.
 
 ## CLI
 
-Run a scan from the repository you want to review.
+Run a scan from the repository you want to review. Add `--include-dependencies`
+to [check installed and locked dependencies](docs/dependency-scans.md).
 
 ```sh
 bex-security scan .
@@ -209,6 +217,15 @@ To scan only committed changes from `origin/main` to `HEAD`, run
 `bex-security scan . --diff origin/main`. A completed scan exits with code `0`
 by default, even when it finds vulnerabilities. Add `--fail-on-severity high`
 to exit with code `1` for high or critical findings.
+
+In a Git checkout, use `cs validate` to investigate a finding, an exact CVE
+or a package. Use `--format md` for a Markdown report.
+
+```sh
+cs validate findings.json --format md
+cs validate CVE-2019-10744
+cs validate --package npm:lodash
+```
 
 ## Run a scan from TypeScript
 
@@ -303,6 +320,9 @@ credentials they need because subprocesses can inherit your environment.
 ## Documentation and security
 
 - [CLI reference](https://github.com/bex-co/bex-security/blob/main/sdk/typescript/docs/cli.md) for scan options, authentication, and exports.
+- [Scan for vulnerable dependencies](https://github.com/bex-co/bex-security/blob/main/sdk/typescript/docs/dependency-scans.md) using OSV advisories.
+- [Scan with leads](https://github.com/bex-co/bex-security/blob/main/sdk/typescript/docs/lead-scans.md) (advanced).
+- [Validate findings, CVEs and packages](https://github.com/bex-co/bex-security/blob/main/sdk/typescript/docs/validation.md) against your code and captured stacks.
 - [SDK guide](https://github.com/bex-co/bex-security/blob/main/sdk/typescript/docs/sdk.md) for configuration, progress events, and the full set of examples.
 - [Upstream Codex Security documentation](https://learn.chatgpt.com/docs/security/cli) for upstream behavior this fork keeps.
 - [Security policy](https://github.com/bex-co/bex-security/blob/main/SECURITY.md) for reporting vulnerabilities in this package privately.

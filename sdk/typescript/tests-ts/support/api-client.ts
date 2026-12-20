@@ -1,14 +1,10 @@
 import { CodexSecurity } from "../../src/api.js";
 import {
-  CHEAPERINFERENCE_CODEX_PROVIDER,
   FIREWORKS_CODEX_PROVIDER,
   OPENROUTER_CODEX_PROVIDER,
   type JsonObject,
 } from "../../src/config.js";
 import { throwing } from "./errors.js";
-import { readFile } from "node:fs/promises";
-import { parse } from "smol-toml";
-import type { TurnOptions } from "@openai/codex-sdk";
 
 export const EXTERNAL_PROVIDER_CASES = [
   [
@@ -25,78 +21,16 @@ export const EXTERNAL_PROVIDER_CASES = [
     "accounts/fireworks/models/qwen3-235b-a22b",
     FIREWORKS_CODEX_PROVIDER,
   ],
-  [
-    "Cheaper Inference",
-    "cheaperinference",
-    "CHEAPER_INFERENCE_API_KEY",
-    "gpt-5.4",
-    CHEAPERINFERENCE_CODEX_PROVIDER,
-  ],
 ] as const;
 
 type ClientArguments = ConstructorParameters<typeof CodexSecurity>;
 type Dependencies = NonNullable<ClientArguments[1]>;
 
-/** Reuse a test's synthetic events at both scan execution boundaries. */
-export function withSyntheticScanEvents<T extends Partial<Dependencies>>(
-  dependencies: T,
-): T {
-  const createCodex = dependencies.createCodex;
-  if (createCodex === undefined) return dependencies;
-  type Client = Awaited<ReturnType<Dependencies["createCodex"]>>;
-  let thread: ReturnType<Client["startThread"]> | undefined;
-  const runDeepScan: NonNullable<Dependencies["runDeepScan"]> =
-    async function* (options) {
-      if (!thread) throw new Error("The synthetic scan session is missing.");
-      const configPath =
-        options.codexOptions.env?.["CODEX_SECURITY_CONFIG_PATH"];
-      const config = configPath
-        ? parse(await readFile(configPath, "utf8"))
-        : {};
-      const security = config["codex_security"] as
-        | { cyber_access_program?: TurnOptions["cyberAccessProgram"] }
-        | undefined;
-      yield* (
-        await thread.runStreamed(options.prompt, {
-          signal: options.signal,
-          cyberAccessProgram: security?.cyber_access_program,
-        })
-      ).events;
-    };
-  return {
-    ...dependencies,
-    createCodex: async (
-      options: Parameters<Dependencies["createCodex"]>[0],
-      selection?: Parameters<Dependencies["createCodex"]>[1],
-    ) => {
-      const client = await createCodex(options, selection);
-      return {
-        // ACP clients own a subprocess and may negotiate host-run review.
-        ...(client.close === undefined ? {} : { close: () => client.close!() }),
-        ...(client.capabilities === undefined
-          ? {}
-          : {
-              capabilities: (signal?: AbortSignal) =>
-                client.capabilities!(signal),
-            }),
-        startThread: (options: Parameters<Client["startThread"]>[0]) =>
-          (thread = client.startThread(options)),
-        ...(client.resumeThread === undefined
-          ? {}
-          : {
-              resumeThread: (
-                id: string,
-                options: Parameters<Client["startThread"]>[0],
-              ) => (thread = client.resumeThread!(id, options)),
-            }),
-      };
-    },
-    runDeepScan: dependencies.runDeepScan ?? runDeepScan,
-    readDeepScanParentConfig:
-      dependencies.readDeepScanParentConfig ??
-      (async ({ codexOptions }) => codexOptions.config ?? {}),
-  };
-}
+export const deepScanTestDependencies = {
+  runDeepScan: throwing("Unexpected direct Deep Scan in test"),
+  readDeepScanParentConfig: async ({ codexOptions }) =>
+    codexOptions.config ?? {},
+} satisfies Partial<Dependencies>;
 
 export const TEST_SNAPSHOT_DIGEST = `codex-security-snapshot/v1:sha256:${"a".repeat(64)}`;
 
@@ -184,7 +118,8 @@ export class TestClient extends CodexSecurity {
   ) {
     super(
       config,
-      withSyntheticScanEvents({
+      {
+        ...deepScanTestDependencies,
         createCodex: throwing("Unexpected Codex invocation in test"),
         environment: {},
         createOperationTelemetry: () => null,
@@ -195,7 +130,7 @@ export class TestClient extends CodexSecurity {
         runWorkbench: async (_options, args, input) =>
           mockWorkbench(args, input),
         ...dependencies,
-      }),
+      },
       { surface: "sdk" },
     );
   }

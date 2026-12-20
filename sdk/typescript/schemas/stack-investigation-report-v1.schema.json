@@ -1,0 +1,1479 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "const": "codex-security.pipeline-stacks.report/v1"
+    },
+    "cve": {
+      "$ref": "#/$defs/__schema0"
+    },
+    "callerScope": {
+      "$ref": "#/$defs/__schema1"
+    },
+    "advisoryDetails": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/__schema2"
+      }
+    },
+    "advisoryLookupError": {
+      "$ref": "#/$defs/__schema1"
+    },
+    "triggerAnalysis": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "sinkId": {
+            "$ref": "#/$defs/__schema18"
+          },
+          "conditions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "pattern": "\\S",
+                  "description": "One necessary condition for this sink to be exploitable.",
+                  "$ref": "#/$defs/__schema18"
+                },
+                "advisoryId": {
+                  "description": "ID of the frozen advisory supporting this condition.",
+                  "$ref": "#/$defs/__schema18"
+                },
+                "quote": {
+                  "description": "Exact passage from that advisory's body or summary.",
+                  "$ref": "#/$defs/__schema18"
+                }
+              },
+              "required": [
+                "label",
+                "advisoryId",
+                "quote"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "sinkId",
+          "conditions"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "runId": {
+      "$ref": "#/$defs/__schema0"
+    },
+    "attemptId": {
+      "$ref": "#/$defs/__schema0"
+    },
+    "inputDigest": {
+      "$ref": "#/$defs/__schema19"
+    },
+    "effectiveInputDigest": {
+      "$ref": "#/$defs/__schema19"
+    },
+    "toolRevision": {
+      "$ref": "#/$defs/__schema0"
+    },
+    "target": {
+      "type": "object",
+      "properties": {
+        "repository": {
+          "$ref": "#/$defs/__schema0"
+        },
+        "sha": {
+          "$ref": "#/$defs/__schema20"
+        }
+      },
+      "required": [
+        "repository",
+        "sha"
+      ],
+      "additionalProperties": false
+    },
+    "verdict": {
+      "$ref": "#/$defs/__schema21"
+    },
+    "assessments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "workItemId": {
+            "$ref": "#/$defs/__schema0"
+          },
+          "verdict": {
+            "$ref": "#/$defs/__schema21"
+          },
+          "reason": {
+            "$ref": "#/$defs/__schema0"
+          },
+          "supportingClaims": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/__schema22"
+            }
+          },
+          "attackerControlClaim": {
+            "description": "For an exploitable verdict, select the supporting claim whose cited evidence establishes attacker control of the deciding input on this path.",
+            "$ref": "#/$defs/__schema22"
+          },
+          "remainingQuestions": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/__schema0"
+            }
+          },
+          "questionChecks": {
+            "description": "For each unresolved deciding question on an observed path, record the attempted check and cite the supporting claim revisions.",
+            "$ref": "#/$defs/__schema26"
+          },
+          "frameIndices": {
+            "description": "Additional original zero-based indices in this observation's leaf-first stack. The report always cites the captured matched frames.",
+            "$ref": "#/$defs/__schema27"
+          },
+          "use": {
+            "description": "Source-backed use. Cite ranges already recorded in supportingClaims. Include the actual sink and advisory conditions in proof for an affected use or a source-based exclusion.",
+            "$ref": "#/$defs/__schema28"
+          },
+          "queryId": {
+            "$ref": "#/$defs/__schema0"
+          },
+          "groupId": {
+            "$ref": "#/$defs/__schema0"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "observed",
+              "no_match",
+              "no_coverage"
+            ]
+          },
+          "queryScope": {
+            "$ref": "#/$defs/__schema38"
+          },
+          "scope": {
+            "$ref": "#/$defs/__schema38"
+          },
+          "scopeConflicts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/__schema0"
+            }
+          },
+          "truncated": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "observation": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "$ref": "#/$defs/__schema0"
+                  },
+                  "stackHash": {
+                    "$ref": "#/$defs/__schema0"
+                  },
+                  "framesTruncated": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "observedAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                  },
+                  "sinkIds": {
+                    "description": "Catalog sinks matched at the queried sinkIndex.",
+                    "$ref": "#/$defs/__schema40"
+                  },
+                  "sinkMatches": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "sinkId": {
+                          "$ref": "#/$defs/__schema1"
+                        },
+                        "rawIndex": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "sinkId",
+                        "rawIndex"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "sinkIndex": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "sourceIndex": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "frames": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "rawIndex": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "frame": {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string"
+                            },
+                            "type": {
+                              "type": "string"
+                            },
+                            "location": {
+                              "type": "string"
+                            },
+                            "line": {
+                              "type": "integer",
+                              "exclusiveMinimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "binary": {
+                              "type": "string"
+                            },
+                            "buildId": {
+                              "type": "string"
+                            },
+                            "buildHash": {
+                              "type": "string"
+                            },
+                            "offset": {
+                              "description": "Use a decimal string for offsets above the safe JSON integer range.",
+                              "$ref": "#/$defs/__schema41"
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "type"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "rawIndex",
+                        "frame"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "bindings": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "package": {
+                          "$ref": "#/$defs/__schema1"
+                        },
+                        "version": {
+                          "$ref": "#/$defs/__schema1"
+                        },
+                        "provenance": {
+                          "$ref": "#/$defs/__schema1"
+                        },
+                        "frameIndices": {
+                          "description": "Original zero-based frames executed by this package copy, as established by the capture producer. Omit or leave empty when only the workload or build is known.",
+                          "$ref": "#/$defs/__schema42"
+                        },
+                        "imageDigest": {
+                          "$ref": "#/$defs/__schema1"
+                        },
+                        "sourceSha": {
+                          "$ref": "#/$defs/__schema20"
+                        },
+                        "evidence": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "path": {
+                                "$ref": "#/$defs/__schema1"
+                              },
+                              "startLine": {
+                                "$ref": "#/$defs/__schema43"
+                              },
+                              "endLine": {
+                                "$ref": "#/$defs/__schema44"
+                              }
+                            },
+                            "required": [
+                              "path",
+                              "startLine",
+                              "endLine"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "package",
+                        "version",
+                        "provenance"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "id",
+                  "stackHash",
+                  "framesTruncated",
+                  "sinkMatches",
+                  "sinkIndex",
+                  "sourceIndex",
+                  "frames",
+                  "bindings"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "workItemId",
+          "verdict",
+          "reason",
+          "supportingClaims",
+          "remainingQuestions",
+          "queryId",
+          "groupId",
+          "status",
+          "queryScope",
+          "scope",
+          "scopeConflicts",
+          "truncated",
+          "observation"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/__schema23"
+          },
+          "revision": {
+            "$ref": "#/$defs/__schema24"
+          },
+          "hash": {
+            "$ref": "#/$defs/__schema25"
+          },
+          "scope": {
+            "$ref": "#/$defs/__schema45"
+          },
+          "payload": {
+            "$ref": "#/$defs/__schema45"
+          },
+          "dependencies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/__schema22"
+            }
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "$ref": "#/$defs/__schema0"
+                },
+                "commit": {
+                  "$ref": "#/$defs/__schema20"
+                },
+                "startLine": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "endLine": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "text": {
+                  "type": "string"
+                },
+                "blob": {
+                  "$ref": "#/$defs/__schema20"
+                },
+                "contentSha256": {
+                  "$ref": "#/$defs/__schema19"
+                }
+              },
+              "required": [
+                "path",
+                "commit",
+                "startLine",
+                "endLine",
+                "text",
+                "blob",
+                "contentSha256"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "receipts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "receiptId": {
+                  "$ref": "#/$defs/__schema0"
+                },
+                "originalPayloadSha256": {
+                  "$ref": "#/$defs/__schema19"
+                },
+                "server": {
+                  "$ref": "#/$defs/__schema0"
+                },
+                "origin": {
+                  "$ref": "#/$defs/__schema45"
+                },
+                "selection": {
+                  "type": "object",
+                  "properties": {
+                    "textBlock": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "record": {
+                      "type": "array",
+                      "items": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "textBlock",
+                    "record"
+                  ],
+                  "additionalProperties": false
+                },
+                "result": {
+                  "$ref": "#/$defs/__schema45"
+                }
+              },
+              "required": [
+                "receiptId",
+                "originalPayloadSha256",
+                "server",
+                "origin",
+                "result"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "revision",
+          "hash",
+          "scope",
+          "payload",
+          "dependencies",
+          "sources",
+          "receipts"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "properties": {
+        "total": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "assessed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "outstanding": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/__schema0"
+          }
+        },
+        "observed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "noMatch": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/__schema0"
+          }
+        },
+        "noCoverage": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/__schema0"
+          }
+        },
+        "scopeConflicts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/__schema0"
+          }
+        },
+        "truncated": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/__schema0"
+          }
+        },
+        "truncationUnknown": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/__schema0"
+          }
+        }
+      },
+      "required": [
+        "total",
+        "assessed",
+        "outstanding",
+        "observed",
+        "noMatch",
+        "noCoverage",
+        "scopeConflicts",
+        "truncated",
+        "truncationUnknown"
+      ],
+      "additionalProperties": false
+    },
+    "remainingQuestions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/__schema0"
+      }
+    },
+    "review": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "draftDigest": {
+              "$ref": "#/$defs/__schema19"
+            },
+            "decisions": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "workItemId": {
+                    "$ref": "#/$defs/__schema0"
+                  },
+                  "reason": {
+                    "$ref": "#/$defs/__schema0"
+                  },
+                  "followUp": {
+                    "type": "null"
+                  }
+                },
+                "required": [
+                  "workItemId",
+                  "reason",
+                  "followUp"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "draftDigest",
+            "decisions"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "cve",
+    "runId",
+    "attemptId",
+    "inputDigest",
+    "toolRevision",
+    "target",
+    "verdict",
+    "assessments",
+    "claims",
+    "coverage",
+    "remainingQuestions",
+    "review"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "__schema0": {
+      "type": "string",
+      "minLength": 1
+    },
+    "__schema1": {
+      "type": "string",
+      "minLength": 1
+    },
+    "__schema2": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/__schema3"
+        },
+        "aliases": {
+          "$ref": "#/$defs/__schema4"
+        },
+        "url": {
+          "$ref": "#/$defs/__schema5"
+        },
+        "references": {
+          "$ref": "#/$defs/__schema6"
+        },
+        "source": {
+          "$ref": "#/$defs/__schema8"
+        },
+        "type": {
+          "$ref": "#/$defs/__schema9"
+        },
+        "summary": {
+          "$ref": "#/$defs/__schema10"
+        },
+        "body": {
+          "$ref": "#/$defs/__schema11"
+        },
+        "vulnerabilities": {
+          "$ref": "#/$defs/__schema12"
+        },
+        "lookupErrors": {
+          "$ref": "#/$defs/__schema13"
+        },
+        "affected": {
+          "$ref": "#/$defs/__schema14"
+        },
+        "vulnerableFunctions": {
+          "$ref": "#/$defs/__schema15"
+        },
+        "modified": {
+          "$ref": "#/$defs/__schema16"
+        },
+        "sha256": {
+          "$ref": "#/$defs/__schema17"
+        }
+      },
+      "required": [
+        "id",
+        "url",
+        "affected",
+        "sha256"
+      ],
+      "additionalProperties": false
+    },
+    "__schema3": {
+      "type": "string",
+      "minLength": 1
+    },
+    "__schema4": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "__schema5": {
+      "type": "string"
+    },
+    "__schema6": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/__schema7"
+      }
+    },
+    "__schema7": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "url"
+      ],
+      "additionalProperties": false
+    },
+    "__schema8": {
+      "$ref": "#/$defs/__schema7"
+    },
+    "__schema9": {
+      "type": "string"
+    },
+    "__schema10": {
+      "type": "string"
+    },
+    "__schema11": {
+      "type": "string"
+    },
+    "__schema12": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "package": {
+            "type": "object",
+            "properties": {
+              "ecosystem": {
+                "type": "string"
+              },
+              "name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "ecosystem",
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "vulnerable_version_range": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "patched_versions": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "first_patched_version": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "vulnerable_functions": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "package"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "__schema13": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "message"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "__schema14": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "package": {
+            "type": "object",
+            "properties": {
+              "ecosystem": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ecosystem",
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "ranges": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string"
+                },
+                "repo": {
+                  "type": "string"
+                },
+                "events": {
+                  "type": "array",
+                  "items": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "introduced": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "introduced"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "fixed": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "fixed"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "last_affected": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "last_affected"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "limit": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "limit"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "type",
+                "events"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "versions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "ecosystem_specific": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "imports": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "path": {
+                          "type": "string"
+                        },
+                        "symbols": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "goos": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "goarch": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "path"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "imports"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "affects": {
+                    "type": "object",
+                    "properties": {
+                      "functions": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "arch": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "os": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "affects"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "__schema15": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "__schema16": {
+      "type": "string"
+    },
+    "__schema17": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "__schema18": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "__schema19": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "__schema20": {
+      "type": "string",
+      "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$"
+    },
+    "__schema21": {
+      "type": "string",
+      "enum": [
+        "exploitable",
+        "potentially_exploitable",
+        "ruled_out",
+        "unknown"
+      ],
+      "description": "potentially_exploitable requires proof of the affected copy and source evidence of its applicable use. exploitable also requires confirmation of the running revision and relevant caller access. Use unknown if a deciding fact about the copy or use is missing."
+    },
+    "__schema22": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/__schema23"
+        },
+        "revision": {
+          "$ref": "#/$defs/__schema24"
+        },
+        "hash": {
+          "$ref": "#/$defs/__schema25"
+        }
+      },
+      "required": [
+        "id",
+        "revision",
+        "hash"
+      ],
+      "additionalProperties": false
+    },
+    "__schema23": {
+      "type": "string",
+      "minLength": 1
+    },
+    "__schema24": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+    },
+    "__schema25": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "__schema26": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "description": "Exact deciding question from remainingQuestions.",
+            "$ref": "#/$defs/__schema0"
+          },
+          "checked": {
+            "description": "Where you checked and what the evidence established.",
+            "$ref": "#/$defs/__schema0"
+          },
+          "missingEvidence": {
+            "description": "The specific missing artifact or fact needed to answer the question.",
+            "$ref": "#/$defs/__schema0"
+          },
+          "claims": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/__schema22"
+            },
+            "description": "Recorded claims citing the source or capture inspected for this check."
+          }
+        },
+        "required": [
+          "question",
+          "checked",
+          "missingEvidence",
+          "claims"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "__schema27": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991
+      }
+    },
+    "__schema28": {
+      "type": "object",
+      "properties": {
+        "location": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Consumer, service or build that uses this dependency."
+        },
+        "component": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Name of the dependency covered by the advisory."
+        },
+        "version": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/__schema29"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Version selected for this use by a bound import, package, build, artifact or runtime record, including a package revision when verified. A matching runtime record can establish the loaded dependency's upstream version even when package revision and patch are unknown. A bound configured selection does not require a live observation. Keep an unbound version declaration in reason and use null here. Explain packaging and patches in reason."
+        },
+        "verdict": {
+          "$ref": "#/$defs/__schema21"
+        },
+        "deployment": {
+          "type": "string",
+          "enum": [
+            "confirmed",
+            "configured",
+            "unknown"
+          ],
+          "description": "Confirmed requires evidence that this use is running. Build or deployment configuration alone is configured."
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/__schema30"
+          },
+          "description": "Cite the lines that tie the dependency to this use and support its version, deployment and verdict. Keep supporting build and package citations with the use they establish."
+        },
+        "proof": {
+          "description": "The actual sink and advisory conditions for this use, checked against its own evidence. State each condition as met, unknown, or ruled_out with an explanation; do not infer statuses from the overall verdict. Every sink or condition reference must fall within this use's cited source ranges.",
+          "$ref": "#/$defs/__schema32"
+        }
+      },
+      "required": [
+        "location",
+        "component",
+        "version",
+        "verdict",
+        "deployment",
+        "reason",
+        "evidence"
+      ],
+      "additionalProperties": false
+    },
+    "__schema29": {
+      "type": "string"
+    },
+    "__schema30": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Repository-relative source path."
+        },
+        "commit": {
+          "$ref": "#/$defs/__schema20"
+        },
+        "startLine": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "endLine": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "supports": {
+          "description": "Facts these lines establish for this use. affected_copy identifies the affected build, including local patches; affected_use shows the operation and its advisory prerequisites in this code. running requires an observation of this deployed revision. access requires observed evidence that the relevant caller can reach that deployment under the advisory's conditions. A desired deployment or route alone cannot establish either runtime fact. Use [] for other citations.",
+          "$ref": "#/$defs/__schema31"
+        }
+      },
+      "required": [
+        "path",
+        "startLine",
+        "endLine",
+        "supports"
+      ],
+      "additionalProperties": false
+    },
+    "__schema31": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "affected_copy",
+          "running",
+          "access",
+          "affected_use"
+        ]
+      }
+    },
+    "__schema32": {
+      "type": "object",
+      "properties": {
+        "sink": {
+          "type": "object",
+          "properties": {
+            "function": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Affected function or wrapper operation established for this use. Do not present an unresolved native target as established."
+            },
+            "callSite": {
+              "$ref": "#/$defs/__schema33"
+            }
+          },
+          "required": [
+            "function",
+            "callSite"
+          ],
+          "additionalProperties": false
+        },
+        "conditions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "$ref": "#/$defs/__schema34"
+              },
+              "status": {
+                "$ref": "#/$defs/__schema35"
+              },
+              "explanation": {
+                "$ref": "#/$defs/__schema36"
+              },
+              "citations": {
+                "$ref": "#/$defs/__schema37"
+              }
+            },
+            "required": [
+              "label",
+              "status",
+              "explanation",
+              "citations"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "conditions"
+      ],
+      "additionalProperties": false
+    },
+    "__schema33": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "line": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "path",
+        "line"
+      ],
+      "additionalProperties": false
+    },
+    "__schema34": {
+      "type": "string",
+      "minLength": 1
+    },
+    "__schema35": {
+      "type": "string",
+      "enum": [
+        "met",
+        "unknown",
+        "ruled_out"
+      ]
+    },
+    "__schema36": {
+      "type": "string",
+      "minLength": 1
+    },
+    "__schema37": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/__schema33"
+      }
+    },
+    "__schema38": {
+      "type": "object",
+      "properties": {
+        "environment": {
+          "$ref": "#/$defs/__schema1"
+        },
+        "cluster": {
+          "$ref": "#/$defs/__schema1"
+        },
+        "service": {
+          "$ref": "#/$defs/__schema1"
+        },
+        "container": {
+          "$ref": "#/$defs/__schema1"
+        },
+        "image_name": {
+          "$ref": "#/$defs/__schema1"
+        },
+        "image_tag": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/__schema1"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "image_tags": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/__schema1"
+          }
+        },
+        "image_digest": {
+          "$ref": "#/$defs/__schema1"
+        },
+        "window": {
+          "type": "object",
+          "properties": {
+            "start": {
+              "$ref": "#/$defs/__schema39"
+            },
+            "end": {
+              "$ref": "#/$defs/__schema39"
+            }
+          },
+          "required": [
+            "start",
+            "end"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "window"
+      ],
+      "additionalProperties": false
+    },
+    "__schema39": {
+      "type": "string",
+      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+    },
+    "__schema40": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/__schema1"
+      }
+    },
+    "__schema41": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        {
+          "type": "string",
+          "pattern": "^\\d+$"
+        }
+      ]
+    },
+    "__schema42": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991
+      }
+    },
+    "__schema43": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+    },
+    "__schema44": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+    },
+    "__schema45": {}
+  }
+}

@@ -1110,14 +1110,11 @@ async function generateInventory(
       options.target.paths.some((scope) => pathIsWithin(file, scope)),
     );
   }
-  const script = join(
-    options.pluginRoot,
-    "scripts",
-    "generate_in_scope_files.py",
-  );
+  const helper = join(options.pluginRoot, "mcp", "helpers.mjs");
   const output = join(root, "inventory.txt");
   const args = [
-    script,
+    helper,
+    "generate-in-scope-files",
     "--repo",
     options.repository,
     "--scope",
@@ -1138,7 +1135,7 @@ async function generateInventory(
       options.target.kind === "refs" ? "revisions" : "local-patch",
     );
   }
-  await execFile(options.python, args, {
+  await execFile(process.execPath, args, {
     signal: options.signal,
     maxBuffer: Infinity,
   });

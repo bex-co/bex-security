@@ -32,7 +32,6 @@ test.each(["success", "failure"] as const)(
       {
         environment: { CODEX_SECURITY_STATE_DIR: join(root, "state") },
         prepareRuntime: async () => preparedRuntime(codexHome),
-        resolvePluginPython: async () => "/managed/python",
         prepareOutputDir: async () => scanDir,
         repositoryRevision: async () => "deadbeef",
         runWorkbench: async (_options, args, input) => {
