@@ -1,14 +1,14 @@
 ---
-name: ship
+name: land
 description: >-
-  Safely bring main up to date, commit intended pending changes, and push to origin/main. Use when the user explicitly asks to ship the current main branch or invokes the repository's ship workflow.
+  Safely bring main up to date, commit intended pending changes, and push to origin/main. Use when the user explicitly asks to land the current main branch or invokes the repository's land workflow.
 
 allowed-tools: Bash(git status:*), Bash(git pull:*), Bash(git fetch:*), Bash(git diff:*), Bash(git log:*), Bash(git add:*), Bash(git commit:*), Bash(git push:*), Bash(git branch:*), Bash(git rev-parse:*)
 ---
 
-# Task: Ship the current main branch
+# Task: Land the current main branch
 
-Bring the local `main` up to date, commit any pending work, and push to `origin/main`. A successful push is the end of the ship — do not watch CI, do not monitor the deploy, do not chase runs to green. Report the pushed HEAD and stop.
+Bring the local `main` up to date, commit any pending work, and push to `origin/main`. A successful push is the end of landing — do not watch CI, do not monitor the deploy, do not chase runs to green. Report the pushed HEAD and stop.
 
 ## Session-aware mode
 
@@ -54,7 +54,7 @@ If the working tree is clean and there's nothing to commit, skip Step 4: still d
 git pull --rebase origin main
 ```
 
-If the pull/rebase has conflicts, resolve them proactively and continue shipping. A conflict by itself is not a reason to stop or ask the user what to do.
+If the pull/rebase has conflicts, resolve them proactively and continue landing. A conflict by itself is not a reason to stop or ask the user what to do.
 
 1. Inspect `git status`, the unmerged-file list (`git diff --name-only --diff-filter=U`), each combined diff, and relevant surrounding code/history. For difficult cases, inspect both index stages (`git show :2:<path>` and `git show :3:<path>`) and the commits being replayed.
 2. Infer the intent of both sides and produce the smallest coherent merge that preserves both whenever possible. Follow current repository conventions and update dependent code, tests, generated outputs, or documentation when the combined result requires it.
@@ -92,10 +92,10 @@ If the push is rejected (non-fast-forward), re-run Step 3, resolve any conflicts
 
 ## Step 6 — Report
 
-Once the push succeeds, the ship is done. Print one line — the shipped `HEAD` SHA + subject:
+Once the push succeeds, landing is done. Print one line — the landed `HEAD` SHA + subject:
 
 ```
-Shipped: a1b2c3d feat: add bex-security ACP dashboard support
+Landed: a1b2c3d feat: add bex-security ACP dashboard support
 ```
 
 Do not watch CI runs, monitor the deploy, or report on them.

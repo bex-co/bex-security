@@ -6,4 +6,4 @@ Before proposing or materializing roadmap work, read [`DO_NOT_DO.md`](./DO_NOT_D
 
 Every `wN` worker is general-purpose and may take work anywhere in the bex-security project. A workstream directory records scheduling and history only; it does not define a permanent mission, specialty, component boundary, or ownership claim.
 
-`/pm` is the only skill that writes here; its conventions live in [`.claude/skills/pm/SKILL.md`](../.claude/skills/pm/SKILL.md). `/pm-brainstorm` proposes work as text; `/loop-worker <wN>` drains a workstream milestone by milestone, shipping each with `/ship`.
+`/pm` is the only skill that writes here; its conventions live in [`.claude/skills/pm/SKILL.md`](../.claude/skills/pm/SKILL.md). `/pm-brainstorm` proposes work as text; `/loopx <wN>` drains a workstream milestone by milestone, landing each with `/land`.

@@ -1,18 +1,18 @@
 ---
-name: loop-worker
-description: Autonomously work a `.pm` workstream to completion — pick the next pending milestone, implement every task end to end, /ship it, then move to the next until none remain. Use when the user asks to "loop", drain, or work through a whole workstream's backlog (e.g. `/loop-worker w1`). Sequential, not interval-based; for a timed poll use /loop.
+name: loopx
+description: Autonomously work a `.pm` workstream to completion — pick the next pending milestone, implement every task end to end, /land it, then move to the next until none remain. Use when the user asks to "loop", drain, or work through a whole workstream's backlog (e.g. `/loopx w1`). Sequential, not interval-based; for a timed poll use /loop.
 ---
 
 # Task: Drain a `.pm` workstream milestone by milestone
 
-`/loop-worker <wN>` — repeatedly pick the next **pending** milestone in workstream `<wN>`, implement it fully, `/ship` it, and continue to the next, until the workstream has no pending milestones left (or a milestone genuinely blocks). This is a long-running autonomous loop over the `.pm` board; it composes `/pm` (board reads/writes), your own implementation work, and `/ship`.
+`/loopx <wN>` — repeatedly pick the next **pending** milestone in workstream `<wN>`, implement it fully, `/land` it, and continue to the next, until the workstream has no pending milestones left (or a milestone genuinely blocks). This is a long-running autonomous loop over the `.pm` board; it composes `/pm` (board reads/writes), your own implementation work, and `/land`.
 
 Parse the target workstream from `$ARGUMENTS` (e.g. `w1`). If `$ARGUMENTS` is empty, **STOP** and ask which workstream to drain — never guess.
 
 ## Preconditions (verify once, up front)
 
-1. `git branch --show-current` is `main`. If not, STOP and ask (same rule as `/ship`).
-2. `git status` — note pre-existing uncommitted changes. Do not sweep unrelated changes into a milestone's ship; if the tree is dirty with work you didn't do, surface it and ask before starting.
+1. `git branch --show-current` is `main`. If not, STOP and ask (same rule as `/land`).
+2. `git status` — note pre-existing uncommitted changes. Do not sweep unrelated changes into landing a milestone; if the tree is dirty with work you didn't do, surface it and ask before starting.
 3. The workstream `.pm/<wN>/README.md` exists. If not, STOP and report.
 
 ## The loop
@@ -40,11 +40,11 @@ Do the actual engineering, task by task, in the order the milestone implies:
 - You may delegate independent sub-tasks to subagents (Agent tool) to parallelize, but you own correctness.
 - Keep the milestone's `.pm` status in sync as you finish tasks (task frontmatter, milestone README `**Status:**` + the `— DONE` row, workstream checkbox) — these are `/pm`-governed writes, so follow the conventions in `.claude/skills/pm/SKILL.md` exactly. When the milestone is fully done, move it per the `.pm` rule: a done milestone with no open tasks moves **whole** to `.pm/<wN>/done/mN/` (`mv` the directory, then `rmdir` the empty original — leave no tombstone), and its workstream checkbox flips to `[x]`.
 
-### 4. Ship it
+### 4. Land it
 
-Invoke **`/ship`** (the `ship` skill) for this milestone's changes. Because you made the changes this session, `/ship` runs session-aware: it stages exactly what you touched and writes the commit message from your knowledge. `/ship` ends at a successful push — it does not watch CI or the deploy. **Do not proceed to the next milestone until `/ship` reports the shipped HEAD.**
+Invoke **`/land`** (the `land` skill) for this milestone's changes. Because you made the changes this session, `/land` runs session-aware: it stages exactly what you touched and writes the commit message from your knowledge. `/land` ends at a successful push — it does not watch CI or the deploy. **Do not proceed to the next milestone until `/land` reports the landed HEAD.**
 
-If `/ship` surfaces a failure it cannot fix (rebase conflict it can't resolve, rejected push), treat it as a **block** (see below).
+If `/land` surfaces a failure it cannot fix (rebase conflict it can't resolve, rejected push), treat it as a **block** (see below).
 
 ### 5. Continue
 
@@ -54,13 +54,13 @@ Loop back to step 1 to pick the next pending milestone.
 
 Stop the loop and give a final summary when any of these holds:
 
-- **Done:** no pending milestones remain in `<wN>`. Report which milestones you shipped this run.
-- **Blocked:** a milestone needs a decision only the user can make (ambiguous scope, a `DO_NOT_DO` conflict, an external credential/access you lack, or a ship failure you can't resolve). Stop **before** shipping half-work — report the exact blocker and what you'd need to proceed. Do not skip a blocked milestone to grab a later one unless the user says so.
-- **Budget/interrupt:** the user interrupts, or you've been running long enough that a checkpoint is warranted — report progress (shipped, in-flight, remaining) so the run can be resumed cleanly.
+- **Done:** no pending milestones remain in `<wN>`. Report which milestones you landed this run.
+- **Blocked:** a milestone needs a decision only the user can make (ambiguous scope, a `DO_NOT_DO` conflict, an external credential/access you lack, or a `/land` failure you can't resolve). Stop **before** landing half-work — report the exact blocker and what you'd need to proceed. Do not skip a blocked milestone to grab a later one unless the user says so.
+- **Budget/interrupt:** the user interrupts, or you've been running long enough that a checkpoint is warranted — report progress (landed, in-flight, remaining) so the run can be resumed cleanly.
 
 ## Guardrails
 
-- **One milestone per ship.** Never batch two milestones into one commit; each milestone lands as its own shipped unit so history and rollback stay clean.
-- **Never ship red.** A failing test suite is a block, not a footnote — don't route around it.
+- **One milestone per land.** Never batch two milestones into one commit; each milestone lands as its own commit so history and rollback stay clean.
+- **Never land red.** A failing test suite is a block, not a footnote — don't route around it.
 - **Stay in `<wN>`.** Only pick milestones from the requested workstream. Workers are general-purpose, but this run is scoped to the queue the user named.
 - **Report honestly.** If you skipped a task, mocked something, or a suite was flaky, say so in the per-milestone summary — don't present partial work as complete.
