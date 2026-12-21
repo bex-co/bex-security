@@ -35,6 +35,14 @@ node .github/scripts/check_plugin_source_compatibility.mjs
 node --test .github/scripts/test_check_plugin_source_compatibility.mjs
 ```
 
+## Git workflow
+
+- Work in this checkout, on `main`; do not create `git worktree`s or
+  feature/scratch branches for normal work.
+- Read another revision in place (`git show origin/main:<path>`,
+  `git diff origin/main`) instead of checking it out elsewhere. Pull/rebase so
+  `main` is current before editing and before pushing.
+
 ## Deep Scan worker settings
 
 When changing runtime settings, authentication, environment forwarding,
