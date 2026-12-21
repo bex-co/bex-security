@@ -15,7 +15,10 @@ import { initGitFixture } from '../tests/fixtures.ts';
 assert.equal(process.platform, 'linux');
 const action = resolve(import.meta.dirname, '..');
 const modules = await realpath(process.argv[2] ?? join(action, 'runtime/node_modules'));
-const cli = join(modules, '@openai/codex-security/bin/codex-security.mjs');
+const packageName = process.argv[2] === undefined
+  ? '@openai/codex-security'
+  : JSON.parse(await readFile(resolve(action, '../sdk/typescript/package.json'), 'utf8')).name;
+const cli = join(modules, packageName, 'bin/codex-security.mjs');
 const node = await realpath(process.execPath);
 const root = await mkdtemp(join(await realpath(process.env.RUNNER_TEMP ?? tmpdir()), 'codex-scanner-canary-'));
 const calls = [];

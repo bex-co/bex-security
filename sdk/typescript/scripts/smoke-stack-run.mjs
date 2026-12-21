@@ -12,9 +12,10 @@ export async function smokeStackRun({
   run,
 }) {
   const require = createRequire(join(consumer, "package.json"));
+  const { name } = require(join(installedRoot, "package.json"));
   assert.deepEqual(
-    require("@openai/codex-security/schemas/validation-report.schema.json"),
-    require("@openai/codex-security/schemas/exploitability-report.schema.json"),
+    require(`${name}/schemas/validation-report.schema.json`),
+    require(`${name}/schemas/exploitability-report.schema.json`),
   );
   const root = join(consumer, "investigation");
   const repository = join(root, "target");
