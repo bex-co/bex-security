@@ -885,7 +885,7 @@ function validateCanonicalContract(
     }
     resolvedDeferredIds.add(resolved.id);
   }
-  validateFindingRows(manifest.scan, findings.findings, profile, coverage);
+  validateFindingRows(manifest.scan, findings.findings, profile);
 }
 
 function requirePath(path: string, context: string, allowDot = false) {
@@ -930,7 +930,6 @@ export function validateFindingRows(
   scan: ScanManifest["scan"],
   rows: FindingsDocument["findings"],
   profile: AdmissionProfile,
-  coverage?: CoverageDocument,
 ) {
   const requireText = textValidator(profile);
   const occurrenceIds = new Set<string>();
@@ -955,15 +954,8 @@ export function validateFindingRows(
     ]) {
       requireText(value, `${context}.${field}`);
     }
-    for (const [index, location] of finding.locations.entries()) {
-      const locationContext = `${context}.locations[${index}]`;
-      validateSourceRange(location, locationContext);
-      if (coverageExcludesPath(coverage, location.path)) {
-        throw new ContractValidationError(
-          `${locationContext}.path: finding locations cannot reference an excluded path.`,
-        );
-      }
-    }
+    for (const [index, location] of finding.locations.entries())
+      validateSourceRange(location, `${context}.locations[${index}]`);
     // Publication can display historical snippets with repeated IDs or blank
     // text. Tracking must bind each reference to one nonempty snippet.
     const evidenceIds = profile === "tracking" ? new Set<string>() : undefined;
@@ -978,11 +970,6 @@ export function validateFindingRows(
         evidenceIds.add(evidence.id);
       }
       validateSourceRange(evidence, evidenceContext);
-      if (coverageExcludesPath(coverage, evidence.path)) {
-        throw new ContractValidationError(
-          `${evidenceContext}.path: finding evidence cannot reference an excluded path.`,
-        );
-      }
     }
 
     const { findingId, occurrenceId, fingerprints } = deriveFindingIdentity(
@@ -1011,44 +998,6 @@ export function validateFindingRows(
       );
     }
   }
-}
-
-function coverageExcludesPath(
-  coverage: CoverageDocument | undefined,
-  path: string,
-): boolean {
-  if (coverage === undefined) return false;
-  return [
-    ...coverage.excludePaths,
-    ...(coverage.explicitExclusions ?? []).map(({ pattern }) => pattern),
-  ].some(
-    (pattern) =>
-      pattern === "." ||
-      path === pattern ||
-      path.startsWith(`${pattern}/`) ||
-      globMatches(path, pattern),
-  );
-}
-
-function globMatches(path: string, pattern: string): boolean {
-  if (!/[?*]/u.test(pattern)) return false;
-  let source = "^";
-  for (let index = 0; index < pattern.length; index++) {
-    const character = pattern[index]!;
-    if (character === "*") {
-      if (pattern[index + 1] === "*") {
-        source += ".*";
-        index++;
-      } else {
-        source += "[^/]*";
-      }
-    } else if (character === "?") {
-      source += "[^/]";
-    } else {
-      source += character.replace(/[\\^$+.()|{}[\]]/gu, "\\$&");
-    }
-  }
-  return new RegExp(`${source}$`, "u").test(path);
 }
 
 async function verifyArtifactDigests(

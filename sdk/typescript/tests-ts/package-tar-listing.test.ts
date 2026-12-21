@@ -494,6 +494,18 @@ describe("npm package tar listings", () => {
       const manifest = JSON.stringify({
         name: "@bex-co/bex-security",
         license,
+        description:
+          "Agent-portable security scanning CLI and TypeScript SDK built on Codex Security and ACP",
+        repository: {
+          type: "git",
+          url: "git+https://github.com/bex-co/bex-security.git",
+          directory: "sdk/typescript",
+        },
+        bex: {
+          upstreamPackage: "@openai/codex-security",
+          upstreamVersion: "0.14.1",
+          upstreamCommit: "a".repeat(40),
+        },
         gitHead,
       });
       const bytes = Buffer.concat([

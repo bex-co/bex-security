@@ -3016,6 +3016,7 @@ export class CodexSecurity {
         }
       }
       if (cyberAccessProgram !== undefined) {
+        session.cyberAccessProgram = cyberAccessProgram;
         preflightConfig["codex_security"] = {
           cyber_access_program: cyberAccessProgram,
         };

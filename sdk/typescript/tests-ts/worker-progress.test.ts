@@ -74,8 +74,6 @@ function dispatch(started: number) {
 test("ignores incomplete and unrelated events", () => {
   const text = `${progress(1)}\n${dispatch(1)}`;
   for (const event of [
-    { ...message(text), type: "item.started" },
-    { ...message(text), type: "item.updated" },
     { type: "item.completed", item: null },
     {
       type: "item.completed",

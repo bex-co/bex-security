@@ -8,6 +8,7 @@ import { join } from "node:path";
 import { main } from "../src/cli.js";
 import type { ThreatModel } from "../src/models.js";
 import { ScanResult } from "../src/result.js";
+import { PACKAGE_NAME } from "../src/version.js";
 import {
   dependencies,
   fakePreflight,
@@ -131,7 +132,7 @@ describe("scan output schema", () => {
     expect(envelope.meta.cta.description).toContain("Skills are out of date:");
 
     expect(envelope.meta.cta.commands[0].command).toContain(
-      "npx @openai/codex-security@",
+      `npx ${PACKAGE_NAME}@`,
     );
     const advisories = [importedAdvisory()];
     const imports = { importGitHubAdvisories: async () => advisories };
