@@ -5,6 +5,7 @@ import { SandboxUnavailableError } from "../src/index.js";
 import { probeCodexSandbox } from "../src/runtime.js";
 import { withProtectedExecutableRoots } from "../src/trusted-executable.js";
 import { TestClient } from "./support/api-client.js";
+import { BUNDLED_PLUGIN_VERSION } from "../src/version.js";
 import { PLUGIN_ROOT } from "./plugin-root.js";
 import { throwing } from "./support/errors.js";
 import { useTestDirectory } from "./support/temporary-directories.js";
@@ -27,7 +28,7 @@ async function syntheticCodex(root: string, exitCode: number): Promise<string> {
       "#!/bin/sh",
       'printf \'%s\\n\' "$@" >> "$0.args"',
       'printf \'%s\\n\' "$PATH" "$CODEX_HOME" "$PROBE_SETTING" > "$0.environment"',
-      'if [ "$1" = plugin ] && [ "$2" = add ]; then printf \'{"installedPath":"%s","version":"1.2.3"}\\n\' "$CODEX_HOME/sdk-marketplace/plugins/codex-security"; exit 0; fi',
+      `if [ "$1" = plugin ] && [ "$2" = add ]; then printf '{"installedPath":"%s","version":${JSON.stringify(BUNDLED_PLUGIN_VERSION)}}\\n' "$CODEX_HOME/sdk-marketplace/plugins/codex-security"; exit 0; fi`,
       'if [ "$1" != sandbox ]; then exit 0; fi',
       `if [ ${exitCode} -ne 0 ]; then echo "${SANDBOX_DENIAL}" >&2; fi`,
       `exit ${exitCode}`,
