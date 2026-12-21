@@ -20,15 +20,10 @@ release has the same version in `sdk/typescript/package.json`, npm, the
 4. Confirm `sdk/typescript/package.json` names
    `@bex-co/bex-security`, points to the Bex repository, and retains
    `codex-security` only as a compatibility bin.
-5. Authenticate to the public npm registry. When `.env` provides `NPM_TOKEN`,
-   load it without printing it and pass it only through the process
-   environment:
-
-   ```bash
-   env "npm_config_//registry.npmjs.org/:_authToken=$NPM_TOKEN" npm whoami --registry=https://registry.npmjs.org
-   ```
-
-   Do not create or commit an npm credentials file.
+5. Confirm `.github/workflows/bex-release.yml` is configured as a Trusted
+   Publisher for `@bex-co/bex-security` on npm (`bex-co/bex-security`,
+   workflow `bex-release.yml`). Publication uses GitHub Actions OIDC with
+   signed provenance; do not create or commit an npm token or credentials file.
 
 ## Choose The Version
 
@@ -77,21 +72,25 @@ private release material.
 2. Wait for the pushed Node and container CI workflows to succeed. Fix and
    repeat when an in-scope failure is reproducible.
 3. Create the annotated tag `bex-v<version>` on the verified commit and push
-   the tag without force.
-4. Publish the exact validated tarball with public access and the `latest`
-   dist-tag:
+   the tag without force:
 
    ```bash
-   env "npm_config_//registry.npmjs.org/:_authToken=$NPM_TOKEN" npm publish <archive> --access public --tag latest --registry=https://registry.npmjs.org
+   git tag -a "bex-v<version>" -m "Release Bex Security <version>"
+   git push origin "bex-v<version>"
    ```
 
-5. Verify npm reports the expected name, version, description, repository,
-   bins, `latest` dist-tag, and Bex upstream metadata. Install the registry
-   version into a clean temporary consumer and run both CLI launchers.
-6. Create a reviewed GitHub release from the existing tag, with title
-   `Bex Security <version>` and `.github/bex-release-notes.md` as its body.
+4. Pushing `bex-v<version>` triggers `.github/workflows/bex-release.yml`, which
+   validates and packs the exact tarball, publishes it to npm with OIDC Trusted
+   Publishing (`--provenance --access public --tag latest`), verifies both CLI
+   launchers (`bex-security` and `codex-security`) in a clean consumer, and
+   creates the GitHub Release `Bex Security <version>` using
+   `.github/bex-release-notes.md`.
+5. Wait for `bex-release` to succeed, then verify npm reports the expected
+   name, version, description, repository, bins, `latest` dist-tag, provenance
+   attestation, and Bex upstream metadata.
 
 If npm publishing succeeds but a later step fails, do not create another
-version. Resume from registry verification and finish the missing tag or
-GitHub release. Report the version, upstream baseline, commit, npm URL, GitHub
-release URL, checks run, and final `main...origin/main` status.
+version. Trigger `.github/workflows/bex-release.yml` via `workflow_dispatch`
+with the existing `bex-v<version>` tag to run recovery mode and finish the
+missing GitHub release. Report the version, upstream baseline, commit, npm URL,
+GitHub release URL, checks run, and final `main...origin/main` status.

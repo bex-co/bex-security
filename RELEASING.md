@@ -6,15 +6,17 @@ form `<upstream-version>-bex.<release-number>`. The npm package, annotated
 version. Package metadata records the upstream package version and exact
 upstream commit used by the fork.
 
-Invoke `/release` to bump, validate, publish, and verify a release. The
-repository release skill is the source of truth for preconditions, version
-selection, public metadata review, CI, npm authentication, recovery, and final
-verification. The reviewed release body lives in
+Invoke `/release` to bump, validate, tag, and verify a release. Pushing the
+annotated `bex-v<version>` tag triggers `.github/workflows/bex-release.yml`,
+which validates and packs the tarball, publishes `@bex-co/bex-security` to npm
+via GitHub Actions OIDC Trusted Publishing with signed provenance, verifies
+both CLI launchers in a clean consumer, and publishes the GitHub Release using
 `.github/bex-release-notes.md`.
 
 Do not reuse a published version. If npm succeeds before a later step fails,
-invoke `/release` again in recovery mode to finish the existing tag or GitHub
-release without publishing another archive.
+dispatch `.github/workflows/bex-release.yml` with the existing `bex-v<version>`
+tag to run recovery mode and finish the missing GitHub release without
+publishing another archive.
 
 ## Preserved upstream automation
 
