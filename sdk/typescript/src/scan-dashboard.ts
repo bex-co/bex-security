@@ -1178,13 +1178,12 @@ export class ScanDashboard {
     if (!this.#showCost) return null;
     const { maxCostUsd: limit, pricingContext } = this.#options;
     if (this.#cost === null && limit === undefined) {
-      // Explicit availability states stay visible even without model pricing.
-      const unavailable = this.#awaitingCompletionUsage
-        ? "cost unavailable until completion"
-        : this.#usageCoverage === "unavailable"
-          ? "cost unavailable"
-          : null;
-      if (unavailable !== null) return unavailable;
+      // Explicit availability states stay visible for completion-usage agents even without model pricing.
+      if (this.#options.usageAtCompletion === true) {
+        if (this.#usageCoverage === null)
+          return "cost unavailable until completion";
+        if (this.#usageCoverage === "unavailable") return "cost unavailable";
+      }
       const price = estimateScanCost(
         this.#model?.model,
         { input_tokens: 0, output_tokens: 0 },
