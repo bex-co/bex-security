@@ -135,6 +135,7 @@ jobs:
           set -euo pipefail
           rm -rf dist
           mkdir -p dist
+          npm --prefix sdk/typescript pkg set "gitHead=$CODEX_SECURITY_EXPECTED_GIT_HEAD"
           pnpm --dir sdk/typescript pack --pack-destination ../../dist
           node sdk/typescript/scripts/check-package.mjs dist/*.tgz
 
