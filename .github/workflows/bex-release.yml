@@ -185,7 +185,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          npm publish ./dist/*.tgz --provenance --access public --tag latest
+          unset NPM_CONFIG_USERCONFIG NODE_AUTH_TOKEN
+          npm publish ./dist/*.tgz --provenance --access public --tag latest --registry=https://registry.npmjs.org/ --loglevel=verbose
 
       - name: Verify published package in a clean consumer
         shell: bash
