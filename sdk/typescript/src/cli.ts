@@ -690,14 +690,7 @@ const PROVIDER_OPTION = z
   .optional()
   .describe("Override the configured provider (default: openai).");
 const SCAN_PROVIDER_OPTION = z
-  .enum([
-    "openai",
-    "openrouter",
-    "fireworks",
-    "amazon-bedrock",
-    "zai",
-    "kimi",
-  ])
+  .enum(["openai", "openrouter", "fireworks", "amazon-bedrock", "zai", "kimi"])
   .optional()
   .describe(
     "Override the configured provider (default: openai); zai and kimi require --agent claude.",

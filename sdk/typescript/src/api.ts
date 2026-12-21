@@ -1625,7 +1625,8 @@ export class CodexSecurity {
       } finally {
         // A late child can invalidate an earlier complete measurement.
         const snapshot = await tracker?.stop(finalUsage).catch(() => undefined);
-        if (snapshot?.cost) optionalObserver(options, "onCost")?.(snapshot.cost);
+        if (snapshot?.cost)
+          optionalObserver(options, "onCost")?.(snapshot.cost);
         await preparedPrompt?.[Symbol.asyncDispose]();
         try {
           await knowledgeBase?.cleanup();
@@ -2403,8 +2404,7 @@ export class CodexSecurity {
     let nativeTurnFailure: string | undefined;
     let scanTurnStatus: "in_progress" | "completed" | "failed" | null = null;
     let finishBudgetRecovery:
-      | ((saved: unknown, usage: unknown) => Promise<void>)
-      | undefined;
+      ((saved: unknown, usage: unknown) => Promise<void>) | undefined;
     let preparedTargetWarnings: unknown;
     let scanClient: CodexClientLike | undefined;
     let runPostScan: (() => ReturnType<CodexThreadLike["runStreamed"]>) | null =
@@ -5750,8 +5750,10 @@ export class CodexSecurity {
             : null;
       const apiKey =
         providerConfiguration !== null
-          ? (environmentValue(environment, providerConfiguration.envKey)?.trim() ??
-            null)
+          ? (environmentValue(
+              environment,
+              providerConfiguration.envKey,
+            )?.trim() ?? null)
           : authentication.method === "api_key"
             ? environmentApiKey(environment, modelProvider, providerEnvKey)
             : null;

@@ -2746,14 +2746,8 @@ CodexSecurity.prototype.run = async (repository, options) => {
         "scan . --provider fireworks",
         "--model is required when using --provider fireworks",
       ],
-      [
-        "scan . --provider zai",
-        "--provider zai requires --agent claude",
-      ],
-      [
-        "scan . --provider kimi",
-        "--provider kimi requires --agent claude",
-      ],
+      ["scan . --provider zai", "--provider zai requires --agent claude"],
+      ["scan . --provider kimi", "--provider kimi requires --agent claude"],
       [
         "scan . --agent claude --provider openrouter",
         "--agent claude supports only its native provider, --provider zai, or --provider kimi",

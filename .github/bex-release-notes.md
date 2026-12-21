@@ -1,25 +1,23 @@
-<!-- release-version: 0.1.27-bex.1 -->
+<!-- release-version: 0.14.1-bex.1 -->
 
-# Bex Security 0.1.27-bex.1
+# Bex Security 0.14.1-bex.1
 
-This release updates Bex Security to the Codex Security 0.1.27 baseline while
+This release updates Bex Security to the Codex Security 0.14.1 baseline while
 preserving the Bex-branded multi-agent CLI and TypeScript SDK. The
-`codex-security` command remains available as a compatibility alias.
+`codex-security` and `cs` commands remain available as compatibility aliases.
 
 Highlights:
 
-- Keep host-managed reviews diagnosable: failed or interrupted reviews now
-  retain per-attempt evidence and an incomplete-scan summary beside the scan
-  output, while successful scans keep their existing report contract.
-- Finish scans on agents whose runtime offers background workers but cannot
-  delegate review work, instead of ending the coordinator turn before the
-  canonical artifacts are written.
-- Draft security policy with the new `policy` command, and load reusable scan
-  settings from a project file with `-c`, `init`, and `info`.
-- Read cost estimates as context-aware ranges, and follow the upstream
-  packaging, recovery, and Windows reliability improvements.
-- Reuse Muse Code sessions with isolated scan history, and scan through Codex,
-  Claude Code, Kimi Code, Muse Code, Qwen Code, or MiMo Code over ACP.
+- Add native Antigravity (`agy`) ACP agent support, including Gemini Neon
+  models and thinking-level negotiation (`low`, `medium`, `high`, `xhigh`).
+- Adopt the upstream 0.14.1 Python-free Node.js and SQLite workbench runtime,
+  including updated dependency validation, HTML/SARIF/ServiceNow exports,
+  multi-pass patching, and macOS volume-identity tracking.
+- Update `@bex-co/muse-code-acp` to `0.11.0`, report opaque provider-qualified
+  model labels, and keep host-managed review inventory generation on the
+  bundled Node.js helper.
+- Continue supporting Codex, Claude Code (including Z.AI and Kimi providers),
+  Kimi Code, Muse Code, Qwen Code, MiMo Code, and Antigravity over ACP.
 
-Upstream base: `@openai/codex-security@0.1.27`
-(`1a3ca64333f894426dde0c0a7721d717c99f8cba`).
+Upstream base: `@openai/codex-security@0.14.1`
+(`d76490a81d68573e55c55fc5feedf20b9859fe94`).

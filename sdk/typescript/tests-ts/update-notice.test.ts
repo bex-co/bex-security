@@ -64,9 +64,7 @@ test("interactive update checks read the latest tag from the selected registry a
     );
     expect(JSON.parse(cli.stdout.text())).toHaveProperty("cliVersion");
     expect(cli.stderr.text()).toContain("0.1.0 → 0.2.0");
-    expect(cli.stderr.text()).toContain(
-      "Run: npx @bex-co/bex-security@latest",
-    );
+    expect(cli.stderr.text()).toContain("Run: npx @bex-co/bex-security@latest");
   }
 });
 

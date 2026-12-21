@@ -17,10 +17,7 @@ import {
 import { basename, delimiter, dirname, join, relative, win32 } from "node:path";
 import { parse, stringify } from "smol-toml";
 import { afterEach, describe, expect, spyOn, test, mock } from "bun:test";
-import {
-  AcpAgentClient,
-  type AcpAgentSelection,
-} from "../src/acp-adapter.js";
+import { AcpAgentClient, type AcpAgentSelection } from "../src/acp-adapter.js";
 import { resolveCodexCommand, runCodexCommand } from "../src/runtime.js";
 import { type JsonObject } from "../src/config.js";
 import * as providerProfiles from "../src/provider-profile.js";

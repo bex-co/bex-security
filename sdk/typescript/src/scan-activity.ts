@@ -686,7 +686,13 @@ function argumentRepositoryPaths(
 ): string[] {
   if (!isRecord(value)) return [];
   const candidates = [value["path"], value["file_path"], value["paths"]].flat();
-  return operandRepositoryPaths(candidates, repository, undefined, false, limit);
+  return operandRepositoryPaths(
+    candidates,
+    repository,
+    undefined,
+    false,
+    limit,
+  );
 }
 function operandRepositoryPaths(
   candidates: unknown[],
