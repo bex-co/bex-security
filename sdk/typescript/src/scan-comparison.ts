@@ -11,7 +11,7 @@ import {
   type TurnOptions,
 } from "@openai/codex-sdk";
 import { z } from "zod";
-import { AcpAgentClient, AcpCodex } from "./acp-adapter.js";
+import { AcpAgentClient } from "./acp-adapter.js";
 import { characterCount, MAX_CODEX_INPUT_CHARACTERS } from "./codex-prompt.js";
 import type { CodexSecuritySurface, ScanAuthMode } from "./api.js";
 import { definedEnvironment } from "./codex-sdk-environment.js";
@@ -919,9 +919,6 @@ export async function withReadOnlyCodex<T>(
         onWarning: options.onWarning,
       });
     }
-    const nativeCyberAccess =
-      turnOptions.cyberAccessProgram !== undefined ||
-      sdkConfig["daybreak"] === true;
     const codex =
       profile !== undefined
         ? await createProfileCodex(
@@ -929,14 +926,8 @@ export async function withReadOnlyCodex<T>(
             profile.name,
             requestedPermissionProfile,
           )
-        : nativeCyberAccess
-          ? await createNativeCodex(codexOptions)
-          : new AcpCodex(codexOptions);
-    try {
-      return await useClient(codex);
-    } finally {
-      if (codex instanceof AcpCodex) await codex.close();
-    }
+        : await createNativeCodex(codexOptions);
+    return await useClient(codex);
   } finally {
     await ownProfile?.cleanup();
   }
