@@ -4147,6 +4147,10 @@ export class CodexSecurity {
           ? thread
           : openThread(codex, scanThreadId),
       );
+      if (configuredAgent(this.config) !== "codex" && mode === "standard") {
+        prompt +=
+          "\n\nA message without a tool call can end your turn. Send each progress line together with your next tool call, never as a message on its own, and do not finish until the completed scan-manifest.json and findings.json are saved.";
+      }
       if (capabilities?.delegatedWorkers === false) {
         prompt = [
           prompt,
@@ -4388,24 +4392,41 @@ export class CodexSecurity {
               );
               break;
             } catch (error) {
+              // External agents write the draft files themselves, so this is
+              // the first point where they can learn that a draft is missing
+              // or was rejected.
+              const message = errorMessage(error);
+              const missing = message.includes(
+                "did not create required draft artifacts",
+              );
+              const incomplete = message.includes(
+                "The latest saved scan draft is incomplete",
+              );
               if (
                 activeAgent !== "codex" &&
                 !directDeepScan &&
                 !signal.aborted &&
                 continuationAttempt < 2 &&
-                errorMessage(error).includes(
-                  "The latest saved scan draft is incomplete",
-                )
+                (missing || incomplete || message.includes("scan draft: "))
               ) {
+                const progressBefore = lastProgress;
                 const continuation = await readCodexTurn({
                   thread,
                   events: (
                     await thread.runStreamed(
-                      "Your previous turn ended before the final scan artifacts were completed (scan-manifest.json still has complete: false). Continue from your current progress, write the final completed scan-manifest.json (with complete: true) and findings.json, and do not end your turn until both files are saved.",
+                      missing
+                        ? "Your previous turn ended before the scan finished, and the required draft files were not saved. Continue the review from your current progress, finish the remaining files and phases, write the final completed scan-manifest.json (with complete: true) and findings.json, and do not end your turn until both files are saved. A message without a tool call can end your turn, so send progress lines together with your next tool call."
+                        : incomplete
+                          ? "Your previous turn ended before the final scan artifacts were completed (scan-manifest.json still has complete: false). Continue from your current progress, write the final completed scan-manifest.json (with complete: true) and findings.json, and do not end your turn until both files are saved."
+                          : `The final scan artifacts were rejected: ${message}\nCorrect only the rejected entry in scan-manifest.json or findings.json, keep all other findings and review state, and do not end your turn until both files are saved.`,
                       turnOptions,
                     )
                   ).events,
-                  onEvent: () => {},
+                  onEvent: (event) => {
+                    // The cost tracker has stopped, so report without a source.
+                    for (const progress of scanProgressUpdatesFromEvent(event))
+                      reportProgress(progress);
+                  },
                   onReconnect: (message, attempts) =>
                     notifyObserver(options, "onReconnect")(
                       ...attempts,
@@ -4423,6 +4444,8 @@ export class CodexSecurity {
                 if (tokens !== null && options.onUsage !== undefined) {
                   notifyObserver(options, "onUsage")(tokens);
                 }
+                // Only turns that make no progress count toward the limit.
+                if (lastProgress !== progressBefore) continuationAttempt = -1;
                 continue;
               }
               // A rejected seal leaves the scan running with no saved failure message.

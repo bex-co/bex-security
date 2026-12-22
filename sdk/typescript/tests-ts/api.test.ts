@@ -1185,59 +1185,147 @@ describe("CodexSecurity orchestration", () => {
     },
   );
 
-  test("continues an Antigravity ACP scan when the first turn leaves an incomplete draft", async () => {
-    const { root, repository, codexHome, scanDir } = await scanDirectories();
-    const prompts: string[] = [];
-    let prepareAttempts = 0;
-    const createCodex = mock(() => ({
-      startThread: () => ({
-        id: "thread-agy-1",
-        async runStreamed(input: string) {
-          prompts.push(input);
-          if (prompts.length === 2) {
-            await copyCompletedScan(root);
-          }
-          return { events: completedEvents() };
-        },
-      }),
-    }));
-
-    const client = new TestClient(
-      { agent: "agy", codexOverrides: { model: "gemini-4-neon" } },
-      {
-        environment: {},
-        ...scanRuntimeDependencies(codexHome, scanDir),
-        prepareRuntime: async () => preparedRuntime(codexHome, root),
-        runWorkbench: async (
-          _options,
-          args: readonly string[],
-          input?: string,
-        ): Promise<JsonObject> => {
-          if (args[0] === "prepare-scan-completion") {
-            prepareAttempts += 1;
-            if (prepareAttempts === 1) {
-              throw new Error(
-                "Could not save the Codex Security scan: The latest saved scan draft is incomplete; continue the scan before completing it.",
-              );
-            }
-            return { targetWarnings: [] };
-          }
-          return mockWorkbench(args, input);
-        },
-        createCodex,
-      },
-    );
-
-    const result = await client.run(repository);
-
-    expect(prepareAttempts).toBe(2);
-    expect(prompts).toHaveLength(2);
-    expect(prompts[1]).toContain(
+  test.each([
+    [
+      "incomplete",
+      "The latest saved scan draft is incomplete; continue the scan before completing it.",
       "scan-manifest.json still has complete: false",
-    );
-    expect(result.manifest.scan.id).toBe("scan_example_001");
-    await client.close();
-  });
+    ],
+    [
+      "rejected",
+      "scan draft: reviewState.resolvedDeferred names no saved generic deferral: chain.",
+      "names no saved generic deferral: chain.",
+    ],
+    [
+      "missing",
+      "Scan agent did not create required draft artifacts: scan-manifest.json, findings.json.",
+      "the required draft files were not saved",
+    ],
+  ])(
+    "continues an Antigravity ACP scan after an %s draft",
+    async (_, rejection, prompt) => {
+      const { root, repository, codexHome, scanDir } = await scanDirectories();
+      const prompts: string[] = [];
+      let prepareAttempts = 0;
+      const createCodex = mock(() => ({
+        startThread: () => ({
+          id: "thread-agy-1",
+          async runStreamed(input: string) {
+            prompts.push(input);
+            if (prompts.length === 2) {
+              await copyCompletedScan(root);
+            }
+            return { events: completedEvents() };
+          },
+        }),
+      }));
+
+      const client = new TestClient(
+        { agent: "agy", codexOverrides: { model: "gemini-4-neon" } },
+        {
+          environment: {},
+          ...scanRuntimeDependencies(codexHome, scanDir),
+          prepareRuntime: async () => preparedRuntime(codexHome, root),
+          runWorkbench: async (
+            _options,
+            args: readonly string[],
+            input?: string,
+          ): Promise<JsonObject> => {
+            if (args[0] === "prepare-scan-completion") {
+              prepareAttempts += 1;
+              if (prepareAttempts === 1) {
+                throw new Error(
+                  `Could not save the Codex Security scan: ${rejection}`,
+                );
+              }
+              return { targetWarnings: [] };
+            }
+            return mockWorkbench(args, input);
+          },
+          createCodex,
+        },
+      );
+
+      const result = await client.run(repository);
+
+      expect(prepareAttempts).toBe(2);
+      expect(prompts).toHaveLength(2);
+      expect(prompts[0]).toContain("A message without a tool call can end");
+      expect(prompts[1]).toContain(prompt);
+      expect(result.manifest.scan.id).toBe("scan_example_001");
+      await client.close();
+    },
+  );
+
+  test.each([
+    ["while files are still being reviewed", true, 6],
+    ["at most twice without progress", false, 3],
+  ])(
+    "continues an Antigravity ACP scan %s",
+    async (_, advances, expectedTurns) => {
+      const { root, repository, codexHome, scanDir } = await scanDirectories();
+      let turns = 0;
+      const progress: number[] = [];
+      async function* turnEvents(filesCompleted: number) {
+        for await (const event of completedEvents()) {
+          if (event.type === "turn.completed")
+            yield {
+              type: "item.completed",
+              item: {
+                id: `progress-${turns}`,
+                type: "agent_message",
+                text: `CODEX_SECURITY_SCAN_PROGRESS ${JSON.stringify({ phase: "discovery", filesCompleted, filesTotal: 8 })}`,
+              },
+            };
+          yield event;
+        }
+      }
+      const client = new TestClient(
+        { agent: "agy", codexOverrides: { model: "gemini-4-neon" } },
+        {
+          environment: {},
+          ...scanRuntimeDependencies(codexHome, scanDir),
+          prepareRuntime: async () => preparedRuntime(codexHome, root),
+          runWorkbench: async (
+            _options,
+            args: readonly string[],
+            input?: string,
+          ): Promise<JsonObject> => {
+            if (args[0] === "prepare-scan-completion") {
+              if (turns < 6)
+                throw new Error(
+                  "Scan agent did not create required draft artifacts: scan-manifest.json, findings.json.",
+                );
+              return { targetWarnings: [] };
+            }
+            return mockWorkbench(args, input);
+          },
+          createCodex: () => ({
+            startThread: () => ({
+              id: "thread-agy-1",
+              async runStreamed() {
+                turns += 1;
+                if (turns === 6) await copyCompletedScan(root);
+                return { events: turnEvents(advances ? turns - 1 : 0) };
+              },
+            }),
+          }),
+        },
+      );
+
+      const run = client.run(repository, {
+        onProgress: ({ filesCompleted }) => progress.push(filesCompleted),
+      });
+      if (advances) await run;
+      else
+        await expect(run).rejects.toThrow(
+          "did not create required draft artifacts",
+        );
+      expect(turns).toBe(expectedTurns);
+      if (advances) expect(progress).toEqual([0, 1, 2, 3, 4, 5]);
+      await client.close();
+    },
+  );
 
   test.each(EXTERNAL_PROVIDER_CASES)(
     "requires its own %s key at startup despite competing credentials",
