@@ -123,7 +123,8 @@ async function fixture(mode = "success") {
       process.stdout.write("synthetic malformed token=fixture-secret\n");
       process.exit(0);
     }
-    emit({ type: "thread.started", thread_id: args.includes("resume") ? args[args.indexOf("resume") + 1] : "fixture-thread", native_field: "preserved" });
+    const resumeIndex = args.indexOf("resume");
+    emit({ type: "thread.started", thread_id: resumeIndex === -1 ? "fixture-thread" : args[args[resumeIndex + 1] === "--" ? resumeIndex + 2 : resumeIndex + 1], native_field: "preserved" });
     if (process.env.PROFILE_TEST_MODE === "turn_failed") {
       emit({ type: "turn.failed", error: { message: "synthetic token=fixture-secret: upstream turn failure" } });
       process.exit(0);

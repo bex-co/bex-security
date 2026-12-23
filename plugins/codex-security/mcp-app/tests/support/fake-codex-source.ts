@@ -123,7 +123,7 @@ if (stdin.includes('ARTIFACT_MCP_STARTUP_TIMEOUT')) {
   process.exit(1);
 }
 const resumeIndex = process.argv.indexOf('resume');
-const threadId = resumeIndex === -1 ? 'fixture-thread-id' : process.argv[resumeIndex + 1];
+const threadId = resumeIndex === -1 ? 'fixture-thread-id' : process.argv[process.argv[resumeIndex + 1] === '--' ? resumeIndex + 2 : resumeIndex + 1];
 console.log(JSON.stringify({ type: 'thread.started', thread_id: threadId }));
 if (stdin.includes('STREAM_EVENTS')) for (const event of JSON.parse(stdin.split('\\n')[1])) console.log(JSON.stringify(event));
 if (stdin.includes('MALFORMED_COMMAND_EVENT')) {

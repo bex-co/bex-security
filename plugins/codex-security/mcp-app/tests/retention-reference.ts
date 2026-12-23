@@ -22,11 +22,16 @@ export function stoppedBinding(
   };
 }
 
+let lastRetainedWorkerMs = 0;
+
 export function insertRetainedWorker(
   db: DatabaseSync,
   worker: Awaited<ReturnType<typeof createWorkerFixture>>,
   status: "succeeded" | "running" | "canceled",
 ) {
+  const nowMs = Math.max(Date.now(), lastRetainedWorkerMs + 1);
+  lastRetainedWorkerMs = nowMs;
+  const timestamp = new Date(nowMs).toISOString();
   db.prepare(
     `INSERT INTO deep_scan_workers(id,scan_id,kind,status,prompt_path,artifact_dir,result_manifest_path,attempt,created_at,updated_at)
       VALUES(?,?,?,?,?,?,?,?,?,?)`,
@@ -39,8 +44,8 @@ export function insertRetainedWorker(
     worker.artifactDir,
     status === "succeeded" ? worker.resultPath : null,
     worker.attempt,
-    new Date().toISOString(),
-    new Date().toISOString(),
+    timestamp,
+    timestamp,
   );
 }
 

@@ -26,6 +26,13 @@ export function assertFlagPair(
   assert.equal(args[index + 1], value);
 }
 
+export function assertResumeThread(args: readonly string[], threadId: string) {
+  const index = args.indexOf("resume");
+  assert.notEqual(index, -1, "missing resume");
+  const valueIndex = args[index + 1] === "--" ? index + 2 : index + 1;
+  assert.equal(args[valueIndex], threadId);
+}
+
 export function nativeConfigOverrides(args: readonly string[]) {
   return args.flatMap((arg, index) =>
     arg === "--config" || arg === "-c" ? [args[index + 1]] : [],

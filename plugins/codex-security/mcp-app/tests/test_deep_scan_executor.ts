@@ -36,6 +36,7 @@ import { randomUUID } from "node:crypto";
 import {
   assertConfigOverrides,
   assertFlagPair,
+  assertResumeThread,
   nativeConfigOverrides,
 } from "./assertions.ts";
 import { mock, test, type TestContext } from "node:test";
@@ -1157,8 +1158,7 @@ env_key = "CODEX_API_KEY"
           workerPermissionProfileOverride(preflight.argv),
           workerPermissionProfileOverride(invocation.argv),
         );
-        if (resumeThreadId)
-          assertFlagPair(invocation.argv, "resume", resumeThreadId);
+        if (resumeThreadId) assertResumeThread(invocation.argv, resumeThreadId);
         else assert.equal(invocation.argv.includes("resume"), false);
         assert.equal(preflight.codexHome, codexHome);
         assert.equal(
@@ -1699,7 +1699,7 @@ async function configureScan(root: string, mode: "inherited" | "snapshot") {
     assert.ok(path.isAbsolute(worker.deepConfigPath));
     assert.notEqual(worker.deepConfigPath, deep);
     await assert.rejects(readFile(worker.deepConfigPath), { code: "ENOENT" });
-    if (resumed) assertFlagPair(worker.argv, "resume", mode);
+    if (resumed) assertResumeThread(worker.argv, mode);
     else assert.ok(!worker.argv.includes("resume"));
     assert.ok(
       worker.stdin.includes(JSON.stringify(path.join(plugin, "skills"))),
@@ -2283,7 +2283,7 @@ async function testManagedWorkerApprovals() {
         for (const id of [undefined, "saved"]) {
           await run(id);
           const { argv } = await readJson(fixture.markerPath);
-          if (id) assertFlagPair(argv, "resume", id);
+          if (id) assertResumeThread(argv, id);
           assert.ok(!argv.includes("--model"));
           assert.deepEqual(
             nativeConfigOverrides(argv)
