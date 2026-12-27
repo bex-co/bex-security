@@ -1126,12 +1126,16 @@ export async function recoverSavedDraft(
       : previous.input;
   if (context.layout === "worker" && accepted && accepted !== input)
     preserveWorkerDecisions(accepted, saved);
-  const { input: result } = await preserveScanDraft(
+  const { input: result, ignoredClosures } = await preserveScanDraft(
     context,
     input,
     prior ? [prior] : previousInputs,
     archives,
   );
+  for (const id of ignoredClosures ?? [])
+    warnings.push(
+      `Ignored the closure of deferred work that no saved draft records: ${id}.`,
+    );
   const modelSource = selectObservationModel(result, observation);
   if (context.layout === "worker" && input.complete !== false) {
     const review = structuredClone(accepted ?? input);
@@ -1225,6 +1229,8 @@ interface PreservedDraft {
   input: NormalizedDraft;
   previousDigest?: string;
   warnings?: string[];
+  /** Recovered closures of deferred work that no saved draft records. */
+  ignoredClosures?: string[];
 }
 
 async function readDraftSources(
@@ -1527,15 +1533,17 @@ async function preserveScanDraft(
   }
   const currentCandidateIds = completedCandidateIds(result);
   const resolvedCandidateIds = completedCandidateIds(result, sources);
-  const { closedDeferredIds, resolvedSurfaces } = reconcileResolvedDeferred(
-    result,
-    resolvedDeferred(input.reviewState),
-    sources,
-    savedSources,
-    resolvedCandidateIds,
-    ambiguousDeferredIds,
-    retainedFinal?.input,
-  );
+  const { closedDeferredIds, resolvedSurfaces, ignoredClosures } =
+    reconcileResolvedDeferred(
+      result,
+      resolvedDeferred(input.reviewState),
+      sources,
+      savedSources,
+      resolvedCandidateIds,
+      ambiguousDeferredIds,
+      retainedFinal?.input,
+      recovering !== undefined,
+    );
   for (const surface of reopenedSurfaces) resolvedSurfaces.add(surface);
   if (saveCheckpoint && requiresClosureValidation)
     await saveScanDraftCheckpoint(context, input, false);
@@ -1898,6 +1906,7 @@ async function preserveScanDraft(
     input: draft,
     previousDigest,
     ...(warnings.length ? { warnings } : {}),
+    ...(ignoredClosures.length ? { ignoredClosures } : {}),
   };
 }
 
@@ -1989,8 +1998,14 @@ function reconcileResolvedDeferred(
   resolvedCandidateIds: Set<string>,
   ambiguousIds: Set<string>,
   retainedFinal?: CanonicalDraft,
-): { closedDeferredIds: Set<string>; resolvedSurfaces: Set<DraftSurface> } {
+  recovering = false,
+): {
+  closedDeferredIds: Set<string>;
+  resolvedSurfaces: Set<DraftSurface>;
+  ignoredClosures: string[];
+} {
   const activeDeferred = result.reviewState.deferred;
+  const ignoredClosures: string[] = [];
   // Legacy aliases cannot identify which independent task was completed.
   // Keep generic work separate from candidate outcomes and ambiguous closures.
   const historical = sources.flatMap((source) => source.reviewState.deferred);
@@ -2070,10 +2085,20 @@ function reconcileResolvedDeferred(
       closures.delete(id);
       continue;
     }
-    if (!closureSources.has(id) && !savedIds.has(id))
+    if (!closureSources.has(id) && !savedIds.has(id)) {
+      // Saved evidence can close work that only its own overwritten versions
+      // deferred: an external agent rewrites the draft files in place. No
+      // retry can restore those versions, and the closure leaves nothing
+      // pending, so recovery drops it instead of failing the scan.
+      if (recovering) {
+        closures.delete(id);
+        ignoredClosures.push(id);
+        continue;
+      }
       throw new Error(
         `scan draft: reviewState.resolvedDeferred names no saved generic deferral: ${id}.`,
       );
+    }
     if (activeIds.has(id))
       throw new Error(
         `scan draft: resolved deferred work is still active: ${id}.`,
@@ -2110,7 +2135,7 @@ function reconcileResolvedDeferred(
     retainedFinal,
     reopenedIds,
   );
-  return { closedDeferredIds, resolvedSurfaces };
+  return { closedDeferredIds, resolvedSurfaces, ignoredClosures };
 }
 
 function reconcileDeferredSurfaces(

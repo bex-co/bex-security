@@ -2068,6 +2068,33 @@ for (const malformed of [false, true]) {
   });
 }
 
+test("standard: recovery keeps a final draft that closes work only its overwritten versions deferred", async (t) => {
+  // External agents rewrite the draft files in place, so the versions that
+  // deferred the work are gone by the time the host completes the scan.
+  const f = await fixture(t, "standard");
+  const tasks = [
+    { id: "review-a", ...generic },
+    { id: "review-b", ...generic },
+  ];
+  await f.writeReviewState({ deferred: tasks });
+  await f.finishReview({ resolvedDeferred: tasks.map(({ id }) => close(id)) });
+  for (const entry of await readdir(f.root))
+    if (entry.startsWith("checkpoint") || entry === "drafts")
+      await rm(path.join(f.root, entry), { recursive: true });
+  const warnings: string[] = [];
+  const recovered = await draftApi.recoverSavedDraft(f.context, warnings);
+
+  assert.deepEqual(recovered?.input.reviewState.deferred, []);
+  assert.equal(recovered?.input.reviewState.resolvedDeferred, undefined);
+  assert.deepEqual(
+    warnings.filter((warning) => warning.startsWith("Ignored the closure")),
+    tasks.map(
+      ({ id }) =>
+        `Ignored the closure of deferred work that no saved draft records: ${id}.`,
+    ),
+  );
+});
+
 for (const layout of ["standard", "worker"] as const) {
   for (const reopened of [false, true]) {
     test(`${layout}: accepted progress remains incomplete after a terminal draft, reopened=${reopened}`, async (t) => {
