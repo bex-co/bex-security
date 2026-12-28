@@ -3,7 +3,7 @@
   "wolfi_key_sha256": "f0031424cf46f7db780ce63a45f0fd6aa6f85f601e6bb3b7a91fe3d4d5b7d2cc",
   "repository": "https://packages.wolfi.dev/os",
   "local_package": "codex-security=0.13.0-r1",
-  "payload_sha256": "5edd7754c780386990c2f16e6f4b077b9c94659071e93604eaf56d6b15279544",
+  "payload_sha256": "b0b1335a1d3c43fbf69bd05874e338670a11e99613a0656b1c18aca87d3923f9",
   "image_revision": 2,
   "snapshots": {
     "builder": {
