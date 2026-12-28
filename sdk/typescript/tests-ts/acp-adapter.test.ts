@@ -117,6 +117,65 @@ describe("ACP adapter", () => {
     );
   });
 
+  test.each([
+    { externalSandbox: false, sandboxMode: undefined, mode: "agent" },
+    {
+      externalSandbox: true,
+      sandboxMode: undefined,
+      mode: "agent-full-access",
+    },
+    { externalSandbox: true, sandboxMode: "read-only", mode: "read-only" },
+  ] as const)(
+    "starts Codex ACP in $mode mode when external sandbox is $externalSandbox",
+    async ({ externalSandbox, sandboxMode, mode }) => {
+      const thread = agentClient(
+        {
+          env: {
+            ...process.env,
+            BEX_TEST_EXPECT_INITIAL_MODE: mode,
+            BEX_TEST_EXPECT_MODE: mode,
+          },
+          ...(externalSandbox ? { externalSandbox } : {}),
+        },
+        { agent: "codex" },
+        AGENT_PATH,
+      ).startThread({
+        workingDirectory: process.cwd(),
+        ...(sandboxMode === undefined ? {} : { sandboxMode }),
+      });
+      expect((await thread.run("scan the repository")).finalResponse).toBe(
+        "new:reject",
+      );
+    },
+  );
+
+  test.each([false, true])(
+    "configures the Claude sandbox when external sandbox is %p",
+    async (externalSandbox) => {
+      const workingDirectory = process.cwd();
+      const sandbox = externalSandbox
+        ? { enabled: false }
+        : {
+            enabled: true,
+            failIfUnavailable: true,
+            autoAllowBashIfSandboxed: true,
+            allowUnsandboxedCommands: false,
+            filesystem: { allowWrite: [workingDirectory] },
+          };
+      const thread = agentClient(
+        {
+          env: { BEX_TEST_EXPECT_SANDBOX: JSON.stringify(sandbox) },
+          ...(externalSandbox ? { externalSandbox } : {}),
+        },
+        { agent: "claude", model: "sonnet", reasoningEffort: "high" },
+        AGENT_PATH,
+      ).startThread({ workingDirectory });
+      expect((await thread.run("scan with claude")).finalResponse).toBe(
+        "new:allow",
+      );
+    },
+  );
+
   test("negotiates namespaced agent capabilities", async () => {
     const capabilities = await agentClient(
       { env: { ...process.env, BEX_TEST_AGENT: "muse" } },

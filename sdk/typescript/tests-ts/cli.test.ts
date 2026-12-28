@@ -209,6 +209,30 @@ describe("CLI", () => {
     expect(stderr.text()).not.toContain("stored Codex credentials");
   });
 
+  test("passes --external-sandbox to the scan client and warns", async () => {
+    const configs: (CodexSecurityConfig | undefined)[] = [];
+    const warnings: string[] = [];
+    for (const args of [["--external-sandbox"], []]) {
+      const stderr = capture();
+      expect(
+        await main(
+          ["scan", ".", "--agent", "claude", ...args, "--json"],
+          capture().stream,
+          stderr.stream,
+          dependencies({ onConfig: (value) => configs.push(value) }),
+        ),
+      ).toBe(0);
+      warnings.push(stderr.text());
+    }
+    expect(configs[0]).toMatchObject({
+      agent: "claude",
+      externalSandbox: true,
+    });
+    expect(configs[1]).not.toHaveProperty("externalSandbox");
+    expect(warnings[0]).toContain("WARNING: --external-sandbox");
+    expect(warnings[1]).not.toContain("--external-sandbox");
+  });
+
   test("routes GLM scans through Claude ACP and Z.AI", async () => {
     let config: CodexSecurityConfig | undefined;
     const stderr = capture();

@@ -378,6 +378,26 @@ describe("CodexSecurity orchestration", () => {
     });
   });
 
+  test.each([false, true])(
+    "passes external sandbox %p to the scan agent and its network permission",
+    async (externalSandbox) => {
+      const f = await scanDirectories();
+      await using start = captureScanStart(
+        f,
+        externalSandbox ? { externalSandbox } : {},
+      );
+      const { codex } = await start.run();
+      const network = "permissions.codex_security_scan.network.enabled=true";
+      if (externalSandbox) {
+        expect(codex).toHaveProperty("externalSandbox", true);
+        expect(codex.configOverrides).toContain(network);
+      } else {
+        expect(codex).not.toHaveProperty("externalSandbox");
+        expect(codex.configOverrides).not.toContain(network);
+      }
+    },
+  );
+
   test("clears a per-run safety identifier without inheriting or mutating the ambient value", async () => {
     const f = await scanDirectories();
     const environment = { codex_safety_identifier: "ambient-user" };

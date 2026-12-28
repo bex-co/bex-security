@@ -1840,6 +1840,37 @@ node_prefix=$(brew --prefix --installed node@24) &&
 Restart the CLI or plugin host from that terminal. To restore automatic
 selection, run `unset CODEX_MCP_NODE_PATH` and restart.
 
+### Scan inside an external sandbox
+
+Some container runtimes, such as gVisor-based sandboxes, isolate the whole scan
+but cannot start the agent's network-isolated command sandbox. Commands then
+fail with `bwrap: loopback: Failed RTM_NEWADDR`. In a disposable container that
+provides its own isolation, pass `--external-sandbox`:
+
+```bash
+codex-security scan . --external-sandbox --headless --output-dir ../scan-results
+```
+
+The option is off by default. It skips the Codex sandbox startup check and
+changes only the scan agent's command sandbox:
+
+| Agent                                                                    | With `--external-sandbox`                                                                        |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| Codex through ACP (default)                                              | Runs in Codex ACP's full-access mode, without the Codex command sandbox.                         |
+| Codex with a private provider profile, Daybreak, or Cyber access program | Keeps the read-only scan permissions and enables network access.                                 |
+| Claude Code                                                              | Turns off Claude Code's sandbox. Permission rules still deny edits and writes in the repository. |
+| Kimi, Muse, Qwen, MiMo, Antigravity                                      | No change. Bex Security does not configure their command sandboxes.                              |
+
+Deep Scan workers, dependency and SARIF reviewers, `--validate`, and `--patch`
+keep their own network-isolated sandboxes. Where the container cannot create a
+network namespace, run Standard scans without them. `scans resume` does not
+reuse the option.
+
+Scan commands can now reach the network and, for most agents, write outside the
+output directory. Restrict the container's outbound traffic to the model provider
+and Git host, give it only the credentials the scan needs, and use a new
+container for each scan.
+
 ### Troubleshooting
 
 Use `--verbose` or `CODEX_SECURITY_LOG_LEVEL=debug` for lifecycle, configuration,

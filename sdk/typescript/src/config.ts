@@ -60,6 +60,13 @@ export function kimiReasoningEffort(effort: string): string {
 
 export interface CodexSecurityConfig {
   agent?: AcpAgentName;
+  /**
+   * The host container isolates scans, so the agent's command sandbox does
+   * not enforce network isolation. Codex scan commands get network access;
+   * through ACP, Codex runs in full-access mode and Claude Code's sandbox is
+   * off. Other agents keep their own settings.
+   */
+  externalSandbox?: boolean;
   claudeProvider?: ClaudeModelProvider;
   pluginPath?: string;
   codexOverrides?: JsonObject;

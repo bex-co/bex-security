@@ -86,6 +86,7 @@ import {
 import {
   AcpAgentClient,
   type AcpAgentCapabilities,
+  type AcpAgentOptions,
   type AcpAgentSelection,
   withoutCodexProviderCredentials,
 } from "./acp-adapter.js";
@@ -849,7 +850,7 @@ interface ClientDependencies {
   };
   now?: () => number;
   createCodex(
-    options: CodexOptions & {
+    options: AcpAgentOptions & {
       nativeProfile?: string;
       nativeCyberAccess?: boolean;
     },
@@ -881,11 +882,15 @@ export const DEFAULT_DEPENDENCIES: ClientDependencies = {
   // does not forward: private provider profiles and explicit Daybreak / Cyber
   // access program selection.
   createCodex: (
-    { nativeProfile, nativeCyberAccess, ...options },
+    { nativeProfile, nativeCyberAccess, externalSandbox, ...options },
     selection,
   ) => {
+    // Native Codex applies the scan permission profile's network setting.
+    const acpOptions = externalSandbox
+      ? { ...options, externalSandbox }
+      : options;
     if (selection !== undefined && selection.agent !== "codex") {
-      return new AcpAgentClient(options, selection);
+      return new AcpAgentClient(acpOptions, selection);
     }
     if (nativeProfile !== undefined) {
       return createProfileCodex(options, nativeProfile);
@@ -893,7 +898,7 @@ export const DEFAULT_DEPENDENCIES: ClientDependencies = {
     if (nativeCyberAccess === true) {
       return createNativeCodex(options);
     }
-    return new AcpAgentClient(options, selection);
+    return new AcpAgentClient(acpOptions, selection);
   },
   resolveScanCyberAccessProgram,
   environment: process.env,
@@ -5630,11 +5635,13 @@ export class CodexSecurity {
           }
         : {}),
     };
+    const externalSandbox =
+      command === "scan" && this.config.externalSandbox === true;
     const nativeCyberAccess =
       agent === "codex" &&
       (session.cyberAccessProgram !== undefined ||
         sdkCodexConfig["daybreak"] === true);
-    const codexOptions: CodexOptions & {
+    const codexOptions: AcpAgentOptions & {
       nativeProfile?: string;
       nativeCyberAccess?: boolean;
     } = {
@@ -5648,8 +5655,14 @@ export class CodexSecurity {
         ? {}
         : { nativeProfile: runtime.providerProfile.name }),
       ...(nativeCyberAccess ? { nativeCyberAccess: true } : {}),
+      ...(externalSandbox ? { externalSandbox: true } : {}),
       configOverrides: [
         ...configOverrides,
+        // Network isolation needs a network namespace, which the external
+        // sandbox may not allow; the container restricts network instead.
+        ...(externalSandbox
+          ? [`permissions.${SCAN_PERMISSION_PROFILE}.network.enabled=true`]
+          : []),
         requestContext.configOverride,
         ...(runtime.providerProfile?.configOverrides ?? []),
       ],
@@ -6505,7 +6518,12 @@ export class CodexSecurity {
       throwIfAborted(signal);
       const codexCommand =
         await this.#providerPreflightCommand(requestedConfig);
-      if (configuredAgent(this.config) === "codex") {
+      // The probe uses Codex's network-isolated default sandbox, which an
+      // external sandbox's runtime may be unable to start.
+      if (
+        configuredAgent(this.config) === "codex" &&
+        !this.config.externalSandbox
+      ) {
         await (this.#dependencies.probeCodexSandbox ?? probeCodexSandbox)(
           codexCommand,
           { ...withoutCodexHome(processEnvironment), CODEX_HOME: codexHome },

@@ -160,6 +160,15 @@ const app = agent({ name: "bex-security-test-agent" })
     ) {
       throw new Error("unexpected Codex executable");
     }
+    if (
+      process.env.BEX_TEST_EXPECT_INITIAL_MODE &&
+      process.env.INITIAL_AGENT_MODE !==
+        process.env.BEX_TEST_EXPECT_INITIAL_MODE
+    ) {
+      throw new Error(
+        `unexpected initial mode: ${process.env.INITIAL_AGENT_MODE}`,
+      );
+    }
     if (process.env.BEX_TEST_AUTH_ERROR) {
       process.stderr.write("authentication required\n");
       throw new Error("authentication required");
@@ -211,6 +220,13 @@ const app = agent({ name: "bex-security-test-agent" })
       params.cwd !== process.env.BEX_TEST_EXPECT_CWD
     ) {
       throw new Error(`unexpected cwd: ${params.cwd}`);
+    }
+    const sandbox = JSON.stringify(params._meta?.claudeCode?.options?.sandbox);
+    if (
+      process.env.BEX_TEST_EXPECT_SANDBOX &&
+      sandbox !== process.env.BEX_TEST_EXPECT_SANDBOX
+    ) {
+      throw new Error(`unexpected sandbox: ${sandbox}`);
     }
     if (
       process.env.BEX_TEST_EXPECT_MCP_NAME &&

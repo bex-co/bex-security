@@ -1591,6 +1591,7 @@ export function resolveCliPath(directory: string, value: string): AbsolutePath {
 
 interface ScanArguments extends ResolvedScanSettings {
   agent: AcpAgentName;
+  externalSandbox?: boolean;
   model?: string;
   effort?: string;
   provider?:
@@ -6286,6 +6287,9 @@ export async function main(
           .enum(ACP_AGENT_NAMES)
           .default("codex")
           .describe("ACP agent to run (default: codex)."),
+        externalSandbox: optInFlag(
+          "Let the container provide isolation: scan commands get network access and may run outside the agent's sandbox (default: false).",
+        ),
         config: PROJECT_CONFIG_OPTION,
         host: optInFlag(
           "Run a scan over JSON-RPC stdin/stdout (use alone or with --diff REF). The host supplies the diff head.",
@@ -6594,9 +6598,15 @@ export async function main(
               "--validate cannot be combined with a scan cost limit because standalone validation is not cost-tracked.",
             );
           }
+          if (options.externalSandbox) {
+            errorOutput.write(
+              "WARNING: --external-sandbox lets scan commands use the network and may run them outside the agent's sandbox. The container must provide isolation.\n",
+            );
+          }
           outcome = await runScan(format, {
             ...settings,
             agent: options.agent,
+            externalSandbox: options.externalSandbox,
             model: options.model,
             effort: options.effort,
             provider: options.provider,
@@ -14243,6 +14253,7 @@ async function executeScan(
           : arguments_.model;
     const config: CodexSecurityConfig = {
       agent: arguments_.agent,
+      ...(arguments_.externalSandbox ? { externalSandbox: true } : {}),
       ...(claudeProvider === undefined ? {} : { claudeProvider }),
       pluginPath: arguments_.pluginPath,
       pythonPath: arguments_.pythonPath,

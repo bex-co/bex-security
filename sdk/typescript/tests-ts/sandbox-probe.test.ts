@@ -74,6 +74,36 @@ describe.skipIf(process.platform === "win32")(
       }
     });
 
+    test("prepares an external-sandbox Codex scan without the network-isolated probe", async () => {
+      const root = await temporaryDirectory();
+      const repository = join(root, "repository");
+      const state = join(root, "state");
+      await mkdir(repository, { mode: 0o700 });
+      await mkdir(state, { mode: 0o700 });
+      await writeFile(join(repository, "app.py"), "print('synthetic')\n");
+      const command = await syntheticCodex(root, 1);
+      await using client = new TestClient(
+        { externalSandbox: true, pluginPath: PLUGIN_ROOT },
+        {
+          environment: { CODEX_SECURITY_STATE_DIR: state },
+          resolveCodexCommand: () => ({ command }),
+          probeCodexSandbox,
+          runWorkbench: async () => {
+            throw new Error("Codex runtime prepared");
+          },
+          createCodex: async () => {
+            throw new Error("Codex runtime prepared");
+          },
+        },
+      );
+      await expect(client.run(repository)).rejects.toThrow(
+        "Codex runtime prepared",
+      );
+      const args = await readFile(`${command}.args`, "utf8");
+      expect(args).toContain("plugin\nadd\n");
+      expect(args).not.toContain("sandbox\n");
+    });
+
     test("reports its timeout without sandbox-denial advice", async () => {
       using _timeout = spyOn(AbortSignal, "timeout").mockReturnValue(
         AbortSignal.abort(

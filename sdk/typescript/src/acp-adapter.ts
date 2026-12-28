@@ -41,6 +41,15 @@ import {
 import { AuthenticationRequiredError, ConfigurationError } from "./errors.js";
 import { VERSION } from "./version.js";
 
+/** Codex SDK options plus settings that apply to every ACP agent. */
+export interface AcpAgentOptions extends CodexOptions {
+  /**
+   * The host container isolates the agent, so its own command sandbox is off:
+   * Codex runs in full-access mode and Claude Code's sandbox is disabled.
+   */
+  externalSandbox?: boolean;
+}
+
 export interface AcpAgentSelection {
   agent: AcpAgentName;
   model?: string;
@@ -58,22 +67,22 @@ interface AcpAgentDriver {
   readonly name: AcpAgentName;
   launch(require: NodeRequire, override?: string): AgentLaunch;
   environment(
-    options: CodexOptions,
+    options: AcpAgentOptions,
     threadOptions: ThreadOptions,
   ): NodeJS.ProcessEnv;
   /** Creates per-process launch files, removed after the agent exits. */
   prepareLaunch?(
-    options: CodexOptions,
+    options: AcpAgentOptions,
     environment: NodeJS.ProcessEnv,
     require: NodeRequire,
   ): PreparedLaunch | undefined;
-  mcpServers(options: CodexOptions): Promise<McpServer[]>;
+  mcpServers(options: AcpAgentOptions): Promise<McpServer[]>;
   additionalDirectories(
-    options: CodexOptions,
+    options: AcpAgentOptions,
     threadOptions: ThreadOptions,
   ): string[];
   sessionMeta(
-    options: CodexOptions,
+    options: AcpAgentOptions,
     threadOptions: ThreadOptions,
   ): Record<string, unknown> | undefined;
   permissionResponse(
@@ -128,13 +137,13 @@ interface EventQueue {
 
 /** Runs supported coding agents behind one ACP-to-scan event adapter. */
 export class AcpAgentClient {
-  private readonly options: CodexOptions;
+  private readonly options: AcpAgentOptions;
   private readonly selection: AcpAgentSelection;
   private readonly agentPath: string | undefined;
   readonly #threads = new Set<AcpAgentThread>();
 
   public constructor(
-    options: CodexOptions = {},
+    options: AcpAgentOptions = {},
     selection: AcpAgentSelection = { agent: "codex" },
     agentPath?: string,
   ) {
@@ -177,13 +186,13 @@ export class AcpAgentClient {
 }
 
 export class AcpCodex extends AcpAgentClient {
-  public constructor(options: CodexOptions = {}, agentPath?: string) {
+  public constructor(options: AcpAgentOptions = {}, agentPath?: string) {
     super(options, { agent: "codex" }, agentPath);
   }
 }
 
 export class AcpAgentThread {
-  readonly #codexOptions: CodexOptions;
+  readonly #codexOptions: AcpAgentOptions;
   readonly #threadOptions: ThreadOptions;
   readonly #selection: AcpAgentSelection;
   readonly #driver: AcpAgentDriver;
@@ -205,7 +214,7 @@ export class AcpAgentThread {
   #modelConfiguration: ScanModelConfiguration | null = null;
 
   public constructor(
-    codexOptions: CodexOptions,
+    codexOptions: AcpAgentOptions,
     threadOptions: ThreadOptions,
     selection: AcpAgentSelection,
     agentPath?: string,
@@ -551,6 +560,7 @@ export class AcpAgentThread {
       agent,
       sessionId,
       this.#threadOptions,
+      this.#codexOptions.externalSandbox === true,
       this.#driver.name,
       this.#selection,
       sessionConfiguration,
@@ -822,6 +832,7 @@ async function configureSession(
   },
   sessionId: string,
   options: ThreadOptions,
+  externalSandbox: boolean,
   agentName: AcpAgentName,
   selection: AcpAgentSelection,
   configuration: SessionConfiguration,
@@ -829,7 +840,7 @@ async function configureSession(
   if (agentName === "codex") {
     await agent.request(methods.agent.session.setMode, {
       sessionId,
-      modeId: sessionMode(options),
+      modeId: sessionMode(options, externalSandbox),
     });
     if (options.model !== undefined) {
       await agent.request(methods.agent.session.setConfigOption, {
@@ -1278,7 +1289,10 @@ const CODEX_DRIVER: AcpAgentDriver = {
     return {
       ...options.env,
       CODEX_CONFIG: JSON.stringify(config),
-      INITIAL_AGENT_MODE: sessionMode(threadOptions),
+      INITIAL_AGENT_MODE: sessionMode(
+        threadOptions,
+        options.externalSandbox === true,
+      ),
       ...(codexPath === undefined ? {} : { CODEX_PATH: codexPath }),
       ...(typeof modelProvider === "string"
         ? { MODEL_PROVIDER: modelProvider }
@@ -1355,13 +1369,15 @@ const CLAUDE_DRIVER: AcpAgentDriver = {
       },
       claudeCode: {
         options: {
-          sandbox: {
-            enabled: true,
-            failIfUnavailable: true,
-            autoAllowBashIfSandboxed: true,
-            allowUnsandboxedCommands: false,
-            filesystem: { allowWrite: writableRoots },
-          },
+          sandbox: options.externalSandbox
+            ? { enabled: false }
+            : {
+                enabled: true,
+                failIfUnavailable: true,
+                autoAllowBashIfSandboxed: true,
+                allowUnsandboxedCommands: false,
+                filesystem: { allowWrite: writableRoots },
+              },
           settings: {
             includeGitInstructions: false,
             permissions: {
@@ -1550,7 +1566,7 @@ function nativeCommandDriver(
 
 /** @internal */
 export async function pluginMcpServers(
-  options: CodexOptions,
+  options: AcpAgentOptions,
 ): Promise<McpServer[]> {
   const environment = options.env ?? {};
   const pluginRoot = environment["CODEX_SECURITY_PLUGIN_ROOT"];
@@ -1671,9 +1687,12 @@ function acpAgentCapabilities(
   };
 }
 
-function sessionMode(options: ThreadOptions): string {
+function sessionMode(options: ThreadOptions, externalSandbox: boolean): string {
   if (options.sandboxMode === "read-only") return "read-only";
-  if (options.sandboxMode === "danger-full-access") return "agent-full-access";
+  // Codex ACP's agent mode always disables network access, which needs a new
+  // network namespace that some container runtimes cannot configure.
+  if (options.sandboxMode === "danger-full-access" || externalSandbox)
+    return "agent-full-access";
   return "agent";
 }
 

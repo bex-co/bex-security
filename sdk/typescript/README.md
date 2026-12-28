@@ -250,10 +250,11 @@ The SDK uses the same agents as the CLI. Pass these constructor options in
 addition to those in the
 [SDK guide](https://github.com/bex-co/bex-security/blob/main/sdk/typescript/docs/sdk.md#configure-the-client):
 
-| Option           | Description                                                                                 |
-| ---------------- | ------------------------------------------------------------------------------------------- |
-| `agent`          | Select `"codex"` (default), `"claude"`, `"kimi"`, `"muse"`, `"qwen"`, `"mimo"`, or `"agy"`. |
-| `claudeProvider` | Select `"zai"` or `"kimi"` to route the Claude agent through that provider.                 |
+| Option            | Description                                                                                                                                                                        |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `agent`           | Select `"codex"` (default), `"claude"`, `"kimi"`, `"muse"`, `"qwen"`, `"mimo"`, or `"agy"`.                                                                                        |
+| `claudeProvider`  | Select `"zai"` or `"kimi"` to route the Claude agent through that provider.                                                                                                        |
+| `externalSandbox` | Let the container isolate scans, as with [`scan --external-sandbox`](https://github.com/bex-co/bex-security/blob/main/sdk/typescript/docs/cli.md#scan-inside-an-external-sandbox). |
 
 ### Read results
 
