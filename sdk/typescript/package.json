@@ -129,7 +129,7 @@
     "@agentclientprotocol/sdk": "1.4.0",
     "@bex-co/muse-code-acp": "0.11.0",
     "@inquirer/checkbox": "6.0.0",
-    "@inquirer/confirm": "7.0.0",
+    "@inquirer/confirm": "8.0.2",
     "@inquirer/input": "5.2.1",
     "@inquirer/search": "4.4.1",
     "@linear/sdk": "104.3.0",
