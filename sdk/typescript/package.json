@@ -124,7 +124,7 @@
     "types": "node scripts/sync-patchflow.mjs && node scripts/generate-plugin-defaults.mjs --check && pnpm run generate:models:check && pnpm run generate:external-import-models:check && pnpm --dir ../../plugins/codex-security/mcp-app run typecheck && tsc --noEmit"
   },
   "dependencies": {
-    "@agentclientprotocol/claude-agent-acp": "0.119.0",
+    "@agentclientprotocol/claude-agent-acp": "0.119.2",
     "@agentclientprotocol/codex-acp": "1.12.0",
     "@agentclientprotocol/sdk": "1.4.0",
     "@bex-co/muse-code-acp": "0.11.0",
