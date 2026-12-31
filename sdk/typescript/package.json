@@ -131,7 +131,7 @@
     "@inquirer/checkbox": "6.0.0",
     "@inquirer/confirm": "8.0.2",
     "@inquirer/input": "7.0.2",
-    "@inquirer/search": "4.4.1",
+    "@inquirer/search": "6.0.2",
     "@linear/sdk": "104.3.0",
     "@octokit/core": "7.0.8",
     "@openai/codex": "0.180.0",
