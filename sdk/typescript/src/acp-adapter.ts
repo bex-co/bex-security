@@ -14,6 +14,7 @@ import {
   type ClientConnection,
   type ClientContext,
   type McpServer,
+  type NewSessionRequest,
   type NewSessionResponse,
   type PromptResponse,
   type RequestPermissionRequest,
@@ -21,7 +22,6 @@ import {
   type SessionConfigOption,
   type SetSessionConfigOptionResponse,
   type SessionUpdate,
-  type Usage,
 } from "@agentclientprotocol/sdk";
 import type {
   CodexOptions,
@@ -106,6 +106,18 @@ interface SessionConfiguration {
   configOptions?:
     | NewSessionResponse["configOptions"]
     | ResumeSessionResponse["configOptions"];
+}
+
+/**
+ * Token counts that agents send with a prompt response. The ACP SDK passes them
+ * through but no longer includes them in its `PromptResponse` type.
+ */
+interface PromptUsage {
+  inputTokens: number;
+  outputTokens: number;
+  thoughtTokens?: number | null;
+  cachedReadTokens?: number | null;
+  cachedWriteTokens?: number | null;
 }
 
 interface MutableToolCall {
@@ -517,7 +529,7 @@ export class AcpAgentThread {
       this.#codexOptions,
       this.#threadOptions,
     );
-    const sessionRequest = {
+    const sessionRequest: NewSessionRequest = {
       cwd: this.#threadOptions.workingDirectory ?? process.cwd(),
       ...(additionalDirectories.length === 0 ? {} : { additionalDirectories }),
       mcpServers,
@@ -755,7 +767,9 @@ export class AcpEventAdapter {
     }
   }
 
-  public complete(response: PromptResponse): ThreadEvent[] {
+  public complete(
+    response: PromptResponse & { usage?: PromptUsage | null },
+  ): ThreadEvent[] {
     const events: ThreadEvent[] = [];
     for (const message of this.#messages.values()) {
       events.push({
@@ -1784,7 +1798,7 @@ function threadItem(tool: MutableToolCall): ThreadItem {
   };
 }
 
-function threadUsage(usage: Usage | null | undefined): {
+function threadUsage(usage: PromptUsage | null | undefined): {
   input_tokens: number;
   cached_input_tokens: number;
   cache_write_input_tokens: number;
