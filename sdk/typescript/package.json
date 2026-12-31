@@ -126,7 +126,7 @@
   "dependencies": {
     "@agentclientprotocol/claude-agent-acp": "0.119.2",
     "@agentclientprotocol/codex-acp": "1.12.0",
-    "@agentclientprotocol/sdk": "1.4.0",
+    "@agentclientprotocol/sdk": "2.16.0",
     "@bex-co/muse-code-acp": "0.11.0",
     "@inquirer/checkbox": "6.0.0",
     "@inquirer/confirm": "8.0.2",
