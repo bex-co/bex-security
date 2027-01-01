@@ -128,7 +128,7 @@
     "@agentclientprotocol/codex-acp": "1.12.0",
     "@agentclientprotocol/sdk": "2.16.1",
     "@bex-co/muse-code-acp": "0.11.0",
-    "@inquirer/checkbox": "6.0.0",
+    "@inquirer/checkbox": "7.0.2",
     "@inquirer/confirm": "8.0.2",
     "@inquirer/input": "7.0.2",
     "@inquirer/search": "6.0.2",
