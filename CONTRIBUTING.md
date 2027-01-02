@@ -116,6 +116,26 @@ credentials, or sensitive scan results publicly.
 If a scan finds a vulnerability in another project, report it to that
 project's maintainers through their security policy.
 
+## Contributor License Agreement
+
+Before a maintainer can merge your first pull request to
+[`bex-co/bex-security`](https://github.com/bex-co/bex-security), you sign the
+[Contributor License Agreement](https://github.com/bex-co/bex/blob/main/CLA.md) once; the same signature covers
+[bex](https://github.com/bex-co/bex) and [Beancount.io](https://github.com/bex-co/beancount-io).
+The CLA Assistant bot comments on the pull request with a link; sign in with
+GitHub there, and the `license/cla` check turns green. You keep the copyright to
+your work. You license it to Stargately, Inc., the company behind Bex Security,
+which may also distribute it under terms other than Apache-2.0.
+
+Every commit author signs. If the bot cannot match a commit to a GitHub account,
+[add the commit's email to your account](https://docs.github.com/en/account-and-profile/setting-up-and-managing-your-personal-account-on-github/managing-email-preferences/adding-an-email-address-to-your-github-account),
+then ask the bot to check again. If your employer owns what you write and wants
+an agreement of its own, write to dev@stargately.com.
+
+This agreement is not OpenAI's. Changes you send to the upstream project,
+[`openai/codex-security`](https://github.com/openai/codex-security), follow that
+project's terms.
+
 ## Pull request labels
 
 Keep pull request labels focused on release behavior and material platform
